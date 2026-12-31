@@ -1,4 +1,4 @@
-export async function handler(event) {
+exports.handler = async function (event) {
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
@@ -8,19 +8,24 @@ export async function handler(event) {
   }
 
   try {
-    const apiKey = process.env.PRIVACY_API_KEY;
+    const apiKey = process.env.PRIVACY_API_KEY || process.env.API_KEY;
     if (!apiKey) {
       return {
         statusCode: 500,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          reply: "API_KEY is missing in Netlify Environment Variables.",
+          reply: "PRIVACY_API_KEY is missing in Netlify Environment Variables.",
         }),
       };
     }
 
     const body = JSON.parse(event.body || "{}");
     const { task, text, question, message, section, tool } = body;
+
+    // Limit huge policies so Netlify free-tier does not time out
+    const safeText = String(text || "").slice(0, 25000);
+    const safeQuestion = String(question || "").slice(0, 2000);
+    const safeMessage = String(message || "").slice(0, 2000);
 
     let prompt = "";
     let expectJson = false;
@@ -42,11 +47,11 @@ export async function handler(event) {
 }
 
 Rules:
-- Cover important points such as data collected, sharing, cookies/tracking, children's privacy, retention/deletion, and contact/rights if mentioned.
+- Cover up to 8 most important points: data collected, sharing, cookies/tracking, children's privacy, retention/deletion, and rights/contact if present.
 - Only include quotes copied verbatim from the provided text.
 
 Privacy Policy Text:
-${text || ""}`;
+${safeText}`;
         break;
 
       case "terms_conditions":
@@ -65,18 +70,18 @@ ${text || ""}`;
 }
 
 Rules:
-- Highlight account suspension/deletion, payments/subscriptions/refunds, prohibited activities, liability limits, updates, and governing law if mentioned.
+- Cover up to 8 most important points: account suspension/deletion, payments/subscriptions/refunds, prohibited activities, liability limits, updates, and governing law if present.
 - Only include quotes copied verbatim from the provided text.
 
 Terms & Conditions Text:
-${text || ""}`;
+${safeText}`;
         break;
 
       case "privacy_guide_query":
         prompt = `You are a helpful digital privacy guide. Answer the user's question clearly in simple, everyday English. Keep your answer concise and practical.
 
 User question:
-${question || ""}`;
+${safeQuestion}`;
         break;
 
       case "robot_chat":
@@ -99,7 +104,7 @@ Instructions:
 - Note that App Permission Checker and Password Checker work instantly without external APIs, while APK Scanner and Phishing Checker are connected separately.
 
 User message:
-${message || ""}`;
+${safeMessage}`;
         break;
 
       case "apk_scan":
@@ -131,7 +136,7 @@ ${message || ""}`;
     }
 
     const apiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -140,18 +145,19 @@ ${message || ""}`;
     );
 
     if (!apiRes.ok) {
+      const errText = await apiRes.text();
+      console.error("Gemini API error:", apiRes.status, errText);
       return {
         statusCode: 502,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          reply: "The analysis service returned an error. Please check your API_KEY and try again.",
+          reply: `Analysis service error (${apiRes.status}). Check your PRIVACY_API_KEY and Netlify function logs.`,
         }),
       };
     }
 
     const data = await apiRes.json();
-    const rawText =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
 
     if (!rawText) {
       return {
@@ -188,10 +194,11 @@ ${message || ""}`;
       body: JSON.stringify({ reply: rawText }),
     };
   } catch (err) {
+    console.error("Function crash:", err);
     return {
       statusCode: 500,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reply: "Error connecting to analysis service." }),
     };
   }
-}
+};
