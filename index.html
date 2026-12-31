@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrivacyShield — All-in-One Digital Security Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: rgba(15, 23, 42, 0.74);
+      --border-glass: rgba(148, 163, 184, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --cyan: #2dd4bf;
+      --indigo: #818cf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+    }
+    body { margin: 0; background-color: var(--bg-base); color: var(--text-primary); overflow-x: hidden; min-height: 100vh; }
+    h1, h2, h3, .font-display { font-family: "Space Grotesk", "Inter", sans-serif; }
+    code, pre, .font-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+
+    /* Ambient Background */
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(45, 212, 191, 0.15), transparent),
+        radial-gradient(ellipse 60% 45% at 90% 20%, rgba(99, 102, 241, 0.14), transparent),
+        radial-gradient(ellipse 55% 40% at 10% 80%, rgba(16, 185, 129, 0.1), transparent);
+    }
+    .grid-overlay {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
+    }
+    .orb { position: absolute; border-radius: 999px; filter: blur(80px); opacity: 0.45; animation: drift 16s ease-in-out infinite alternate; }
+    .orb-1 { width: 420px; height: 420px; top: -100px; left: -60px; background: radial-gradient(circle, rgba(20,184,166,0.55), transparent 70%); }
+    .orb-2 { width: 460px; height: 460px; top: 25%; right: -120px; background: radial-gradient(circle, rgba(99,102,241,0.5), transparent 70%); animation-delay: -5s; animation-duration: 20s; }
+    .orb-3 { width: 380px; height: 380px; bottom: -80px; left: 25%; background: radial-gradient(circle, rgba(16,185,129,0.4), transparent 70%); animation-delay: -9s; animation-duration: 18s; }
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, 30px) scale(1.08); }
+      100% { transform: translate(-25px, 45px) scale(0.95); }
+    }
+
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, #2dd4bf, #6366f1, #34d399);
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.8);
+      z-index: 100; transition: width 0.08s linear;
+    }
+
+    /* Sticky Top Suite Nav */
+    .top-nav {
+      background: rgba(7, 11, 20, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .suite-tab {
+      position: relative;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .suite-tab:hover { color: #f8fafc; background: rgba(148, 163, 184, 0.1); }
+    .suite-tab.active {
+      color: #2dd4bf;
+      background: rgba(45, 212, 191, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.4), 0 0 22px rgba(45, 212, 191, 0.16);
+    }
+
+    /* Privacy Hub Sub-Nav */
+    .sub-nav-link {
+      transition: all 0.2s ease;
+      color: #94a3b8;
+    }
+    .sub-nav-link:hover { color: #f8fafc; background: rgba(148, 163, 184, 0.1); }
+    .sub-nav-link.active {
+      color: #f8fafc;
+      background: linear-gradient(135deg, rgba(13,148,136,0.45), rgba(79,70,229,0.45));
+      border-color: rgba(45, 212, 191, 0.45);
+    }
+
+    /* View Transition */
+    .suite-view { display: none; }
+    .suite-view.active {
+      display: block;
+      animation: viewFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    section[data-section] { scroll-margin-top: 150px; }
+
+    /* Glass Card */
+    .glass-card {
+      position: relative;
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass);
+      border-radius: 22px;
+      box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.7);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease, box-shadow 0.32s ease;
+      overflow: hidden;
+    }
+    .glass-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: 22px; padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.01) 40%, rgba(45,212,191,0.12));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+    }
+    .hover-lift:hover {
+      transform: translateY(-6px);
+      border-color: rgba(45, 212, 191, 0.4);
+      box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.8), 0 0 30px -12px rgba(45, 212, 191, 0.25);
+    }
+
+    /* Scroll Reveal */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1), transform 0.65s cubic-bezier(0.22,1,0.36,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .stagger-1 { transition-delay: 0.05s; }
+    .stagger-2 { transition-delay: 0.1s; }
+    .stagger-3 { transition-delay: 0.15s; }
+    .stagger-4 { transition-delay: 0.2s; }
+    .stagger-5 { transition-delay: 0.25s; }
+    .stagger-6 { transition-delay: 0.3s; }
+
+    /* Hero & Radar */
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes pulseRing { 0% { transform: scale(0.86); opacity: 0.7; } 100% { transform: scale(1.22); opacity: 0; } }
+    @keyframes floatSoft { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+    .radar-spin { animation: spinSlow 24s linear infinite; transform-origin: center; }
+    .radar-spin-rev { animation: spinReverse 18s linear infinite; transform-origin: center; }
+    .shield-pulse-ring { animation: pulseRing 3s ease-out infinite; transform-origin: center; }
+    .float-soft { animation: floatSoft 4.2s ease-in-out infinite; }
+
+    /* Scan Bar Animation */
+    @keyframes scanSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    .scan-bar::after {
+      content: ""; position: absolute; top: 0; left: 0; width: 35%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(45,212,191,0.85), transparent);
+      animation: scanSweep 1.2s ease-in-out infinite;
+    }
+
+    /* Buttons */
+    .btn-glow {
+      background: linear-gradient(135deg, #0d9488 0%, #4f46e5 100%);
+      box-shadow: 0 10px 28px -8px rgba(13, 148, 136, 0.65);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-glow:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -6px rgba(45,212,191,0.55); filter: brightness(1.08); }
+    .btn-glow:active { transform: translateY(0px); }
+
+    @keyframes bounceDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    .arrow-bounce { animation: bounceDown 1.6s ease-in-out infinite; }
+
+    /* Toggle Switch */
+    .toggle-btn {
+      position: relative; width: 54px; height: 28px; border-radius: 999px;
+      background: rgba(71,85,105,0.65); border: 1px solid rgba(148,163,184,0.25);
+      transition: all 0.28s cubic-bezier(0.34,1.56,0.64,1); cursor: pointer; flex-shrink: 0; padding: 0;
+    }
+    .toggle-btn.risk-critical[aria-checked="true"] { background: linear-gradient(135deg,#e11d48,#f43f5e); border-color: rgba(251,113,133,0.8); box-shadow: 0 0 16px rgba(244,63,94,0.5); }
+    .toggle-btn.risk-high[aria-checked="true"] { background: linear-gradient(135deg,#d97706,#f59e0b); border-color: rgba(251,191,36,0.75); box-shadow: 0 0 14px rgba(245,158,11,0.45); }
+    .toggle-btn.risk-medium[aria-checked="true"] { background: linear-gradient(135deg,#0284c7,#38bdf8); border-color: rgba(56,189,248,0.7); box-shadow: 0 0 14px rgba(56,189,248,0.4); }
+    .toggle-btn.risk-low[aria-checked="true"] { background: linear-gradient(135deg,#0d9488,#10b981); border-color: rgba(45,212,191,0.7); box-shadow: 0 0 14px rgba(20,184,166,0.4); }
+    .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35); transition: transform 0.28s cubic-bezier(0.34,1.56,0.64,1); }
+    .toggle-btn[aria-checked="true"] .toggle-thumb { transform: translateX(26px); }
+
+    /* Robot Animations */
+    @keyframes robotBob { 0%,100%{transform:translateY(0) rotate(0)} 25%{transform:translateY(-7px) rotate(-1.5deg)} 50%{transform:translateY(-11px) rotate(0)} 75%{transform:translateY(-5px) rotate(1.5deg)} }
+    @keyframes shadowPulse { 0%,100%{transform:scaleX(1);opacity:0.45} 50%{transform:scaleX(0.75);opacity:0.2} }
+    @keyframes eyeBlink { 0%,91%,100%{transform:scaleY(1)} 95%{transform:scaleY(0.12)} }
+    @keyframes signalPing { 0%{r:5;opacity:0.8} 100%{r:13;opacity:0} }
+    @keyframes armWaveIdle { 0%,70%,100%{transform:rotate(0)} 80%{transform:rotate(-22deg)} 90%{transform:rotate(8deg)} }
+    .robot-bob { animation: robotBob 3.8s ease-in-out infinite; }
+    .robot-shadow { animation: shadowPulse 3.8s ease-in-out infinite; transform-origin: center; }
+    .robot-eye { transform-origin: center; animation: eyeBlink 4.6s infinite; }
+    .robot-signal { animation: signalPing 2.2s ease-out infinite; }
+    .robot-arm { transform-origin: 82px 66px; animation: armWaveIdle 5.5s ease-in-out infinite; }
+    #robot-trigger:hover .robot-arm { transform: rotate(-32deg); animation: none; }
+
+    .guide-card[data-done="true"] { border-color: rgba(52,211,153,0.55); background: rgba(16,185,129,0.08); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+    .gradient-text { background: linear-gradient(120deg, #f8fafc 0%, #5eead4 45%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* Drop zone */
+    .drop-zone.drag-over { border-color: #2dd4bf; background: rgba(45, 212, 191, 0.08); }
+
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; border: 2px solid #070b14; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- TOP-LEVEL SUITE NAVIGATION (4 MAIN TOOLS) -->
+  <header class="top-nav sticky top-0 z-50 w-full">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <button type="button" data-suite-jump="privacy-hub" class="flex items-center gap-3 shrink-0 group text-left">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-400 via-teal-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-teal-500/20 group-hover:scale-105 transition">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.4-7 9.5C8 20.4 5 16.5 5 12V7l7-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.2l1.8 1.8 3.5-3.6" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display text-lg font-bold text-white tracking-tight">PrivacyShield</div>
+          <div class="text-[11px] text-slate-400 font-medium">4-in-1 Security Suite</div>
+        </div>
+      </button>
+
+      <!-- 4 Main Suite Modules -->
+      <nav aria-label="Main Security Suite" class="hidden md:flex items-center gap-1.5 bg-slate-900/85 p-1.5 rounded-2xl border border-slate-700/60">
+        <button type="button" data-suite-tab="privacy-hub" class="suite-tab active px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center gap-2">
+          <span>🛡️</span><span>Privacy Hub</span>
+        </button>
+        <button type="button" data-suite-tab="apk-scanner" class="suite-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center gap-2">
+          <span>📦</span><span>APK Scanner</span>
+        </button>
+        <button type="button" data-suite-tab="password-checker" class="suite-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center gap-2">
+          <span>🔑</span><span>Password Checker</span>
+        </button>
+        <button type="button" data-suite-tab="link-checker" class="suite-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center gap-2">
+          <span>🎣</span><span>Phishing Checker</span>
+        </button>
+      </nav>
+
+      <!-- Status Pill -->
+      <div class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs font-semibold text-emerald-300 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Protected Mode</span>
+      </div>
+    </div>
+
+    <!-- Compact Mobile/Narrow Tab Row -->
+    <div class="md:hidden flex items-center gap-2 overflow-x-auto px-4 pb-3 border-t border-slate-800/80 pt-2">
+      <button type="button" data-suite-tab="privacy-hub" class="suite-tab active px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">🛡️ Privacy Hub</button>
+      <button type="button" data-suite-tab="apk-scanner" class="suite-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">📦 APK Scanner</button>
+      <button type="button" data-suite-tab="password-checker" class="suite-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">🔑 Passwords</button>
+      <button type="button" data-suite-tab="link-checker" class="suite-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">🎣 Phishing Checker</button>
+    </div>
+
+    <!-- Secondary Sticky Sub-Navigation Bar (Only visible inside Privacy Hub!) -->
+    <div id="privacy-subnav" class="border-t border-slate-800/80 bg-slate-950/75 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-6 py-2.5 flex items-center justify-between gap-4 overflow-x-auto">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-400 shrink-0">
+          Privacy Hub Categories:
+        </span>
+        <div class="flex items-center gap-2">
+          <a href="#privacy-policies" data-subnav="privacy-policies" class="sub-nav-link active px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent whitespace-nowrap">1. Privacy Policies</a>
+          <a href="#terms-conditions" data-subnav="terms-conditions" class="sub-nav-link px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent whitespace-nowrap">2. Terms &amp; Conditions</a>
+          <a href="#permission-checker" data-subnav="permission-checker" class="sub-nav-link px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent whitespace-nowrap">3. App Permission Checker</a>
+          <a href="#privacy-guide" data-subnav="privacy-guide" class="sub-nav-link px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent whitespace-nowrap">4. Privacy Guide</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- RELATIVE MAIN CONTAINER -->
+  <div class="relative z-10">
+
+    <!-- =========================================================== -->
+    <!-- TOOL 1: PRIVACY HUB (Contains ALL 4 Privacy Categories)     -->
+    <!-- =========================================================== -->
+    <div id="view-privacy-hub" class="suite-view active">
+      <!-- Hero -->
+      <div id="top" class="max-w-7xl mx-auto px-6 pt-12 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-teal-400/30 bg-teal-500/10 text-teal-300 text-xs font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+            <span>MODULE 01 &bull; PRIVACY HUB</span>
+          </div>
+
+          <h1 class="text-4xl lg:text-6xl font-bold leading-[1.12] tracking-tight">
+            <span class="gradient-text">All Your Privacy Tools</span>
+            <br />
+            <span class="text-slate-100">Inside One Hub.</span>
+          </h1>
+
+          <p class="text-base lg:text-lg text-slate-400 max-w-xl leading-relaxed">
+            Privacy Hub brings together four essential categories below: Privacy Policies, Terms &amp; Conditions, a built-in App Permission Checker, and a simple Privacy Guide — or switch tabs above for APK, Password, and Link checks.
+          </p>
+
+          <!-- Quick 4-Category Launch Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            <a href="#privacy-policies" class="glass-card hover-lift p-3.5 text-center space-y-1">
+              <div class="text-xl">📜</div>
+              <div class="text-xs font-bold text-white">Policies</div>
+            </a>
+            <a href="#terms-conditions" class="glass-card hover-lift p-3.5 text-center space-y-1">
+              <div class="text-xl">⚖️</div>
+              <div class="text-xs font-bold text-white">Terms</div>
+            </a>
+            <a href="#permission-checker" class="glass-card hover-lift p-3.5 text-center space-y-1">
+              <div class="text-xl">🛡️</div>
+              <div class="text-xs font-bold text-white">Permissions</div>
+            </a>
+            <a href="#privacy-guide" class="glass-card hover-lift p-3.5 text-center space-y-1">
+              <div class="text-xl">💡</div>
+              <div class="text-xs font-bold text-white">Guide</div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Animated Radar Shield -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="relative w-72 h-72 sm:w-88 sm:h-88 flex items-center justify-center float-soft">
+            <svg viewBox="0 0 320 320" class="w-full h-full drop-shadow-[0_0_45px_rgba(45,212,191,0.22)]">
+              <defs>
+                <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2dd4bf" />
+                  <stop offset="55%" stop-color="#4f46e5" />
+                  <stop offset="100%" stop-color="#10b981" />
+                </linearGradient>
+                <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.32" />
+                  <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="160" cy="160" r="130" fill="url(#coreGlow)" />
+              <circle cx="160" cy="160" r="96" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity="0.5" class="shield-pulse-ring" />
+              <circle cx="160" cy="160" r="128" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1.5" stroke-dasharray="8 10" class="radar-spin" />
+              <circle cx="160" cy="160" r="106" fill="none" stroke="url(#shieldGrad)" stroke-width="2.5" stroke-dasharray="65 45 20 50" stroke-linecap="round" class="radar-spin-rev" />
+              <g class="radar-spin">
+                <circle cx="160" cy="32" r="5" fill="#2dd4bf" />
+                <circle cx="288" cy="160" r="4" fill="#818cf8" />
+                <circle cx="160" cy="288" r="4.5" fill="#34d399" />
+              </g>
+              <path d="M160 88 L216 112 V164 C216 202 192 228 160 240 C128 228 104 202 104 164 V112 Z" fill="rgba(15,23,42,0.85)" stroke="url(#shieldGrad)" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M138 165 L154 181 L186 146" fill="none" stroke="#2dd4bf" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Privacy Hub Sub-Sections -->
+      <main class="max-w-7xl mx-auto px-6 pb-20 space-y-24">
+
+        <!-- SUB-SECTION 1: PRIVACY POLICIES (9 Cards + Analyzer) -->
+        <section id="privacy-policies" data-section="privacy-policies" class="space-y-9">
+          <div class="reveal border-b border-slate-800/90 pb-5">
+            <span class="inline-flex items-center gap-2 text-xs font-bold text-teal-300 bg-teal-500/10 border border-teal-400/30 px-3 py-1 rounded-full mb-2.5">
+              PRIVACY HUB &bull; 01 / 04
+            </span>
+            <h2 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">Privacy Policies</h2>
+            <p class="text-slate-400 mt-2 max-w-2xl">Key clauses that explain how apps and websites collect, store, protect, and delete user information.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="glass-card hover-lift reveal stagger-1 p-6 space-y-2.5"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-display font-bold text-sm">01</div><h3 class="text-base font-bold text-white">Data Minimization</h3><p class="text-sm text-slate-400">Collect only the minimal data strictly required to deliver the feature.</p></div>
+            <div class="glass-card hover-lift reveal stagger-2 p-6 space-y-2.5"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-display font-bold text-sm">02</div><h3 class="text-base font-bold text-white">Purpose Transparency</h3><p class="text-sm text-slate-400">Clearly explain why each piece of data is collected and how it is used.</p></div>
+            <div class="glass-card hover-lift reveal stagger-3 p-6 space-y-2.5"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-display font-bold text-sm">03</div><h3 class="text-base font-bold text-white">Third-Party Sharing</h3><p class="text-sm text-slate-400">No selling or undisclosed sharing of personal data with advertisers or brokers.</p></div>
+            <div class="glass-card hover-lift reveal stagger-4 p-6 space-y-2.5"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-display font-bold text-sm">04</div><h3 class="text-base font-bold text-white">Encryption &amp; Security</h3><p class="text-sm text-slate-400">Data travels over encrypted HTTPS channels to prevent leaks and interception.</p></div>
+            <div class="glass-card hover-lift reveal stagger-5 p-6 space-y-2.5"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-display font-bold text-sm">05</div><h3 class="text-base font-bold text-white">Cookies &amp; Tracking</h3><p class="text-sm text-slate-400">Use essential cookies only and offer clear controls to opt out of tracking.</p></div>
+            <div class="glass-card hover-lift reveal stagger-6 p-6 space-y-2.5"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-display font-bold text-sm">06</div><h3 class="text-base font-bold text-white">User Rights &amp; Control</h3><p class="text-sm text-slate-400">Users can inspect, export, update, or permanently delete their personal records.</p></div>
+            <div class="glass-card hover-lift reveal stagger-1 p-6 space-y-2.5"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-display font-bold text-sm">07</div><h3 class="text-base font-bold text-white">Children's Privacy</h3><p class="text-sm text-slate-400">Restrict collection of data from children without verified parental consent.</p></div>
+            <div class="glass-card hover-lift reveal stagger-2 p-6 space-y-2.5"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-display font-bold text-sm">08</div><h3 class="text-base font-bold text-white">Data Retention &amp; Deletion</h3><p class="text-sm text-slate-400">State how long records are stored and how inactive or closed data is erased.</p></div>
+            <div class="glass-card hover-lift reveal stagger-3 p-6 space-y-2.5"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-display font-bold text-sm">09</div><h3 class="text-base font-bold text-white">Contact &amp; Complaints</h3><p class="text-sm text-slate-400">Provide a direct support channel for privacy questions and data complaints.</p></div>
+          </div>
+
+          <div class="glass-card reveal p-7 space-y-4 border-teal-500/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-bold text-white">Privacy Policy Analyzer</h3>
+                <p class="text-xs text-slate-400">Paste any website or app privacy policy below to inspect key clauses.</p>
+              </div>
+              <button type="button" id="clear-policy-btn" class="text-xs font-semibold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 self-start">Clear Text</button>
+            </div>
+            <textarea id="policy-input" rows="4" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/60" placeholder="Paste privacy policy text here..."></textarea>
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-xs text-slate-400 font-mono">Characters: <strong id="policy-char-count" class="text-teal-300">0</strong></span>
+              <button type="button" id="analyze-policy-btn" class="btn-glow px-6 py-2.5 rounded-xl text-white font-bold text-sm">Analyze Policy</button>
+            </div>
+            <div id="policy-result" class="hidden rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-2"></div>
+          </div>
+
+          <div class="flex justify-end">
+            <a href="#terms-conditions" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-indigo-400/50 text-slate-100 font-bold text-sm transition">
+              <span>Next: Terms &amp; Conditions</span><span class="text-indigo-400 arrow-bounce">↓</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- SUB-SECTION 2: TERMS & CONDITIONS (8 Cards + Analyzer) -->
+        <section id="terms-conditions" data-section="terms-conditions" class="space-y-9">
+          <div class="reveal border-b border-slate-800/90 pb-5">
+            <span class="inline-flex items-center gap-2 text-xs font-bold text-indigo-300 bg-indigo-500/10 border border-indigo-400/30 px-3 py-1 rounded-full mb-2.5">
+              PRIVACY HUB &bull; 02 / 04
+            </span>
+            <h2 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">Terms &amp; Conditions</h2>
+            <p class="text-slate-400 mt-2 max-w-2xl">Core usage rules, account controls, payment policies, and legal responsibilities.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="glass-card hover-lift reveal stagger-1 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">1. Acceptance of Terms</h3><p class="text-sm text-slate-400">Using the service confirms agreement to its published rules and policies.</p></div>
+            <div class="glass-card hover-lift reveal stagger-2 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">2. User Responsibilities</h3><p class="text-sm text-slate-400">Users must act lawfully and avoid abusing or disrupting the platform.</p></div>
+            <div class="glass-card hover-lift reveal stagger-3 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">3. Intellectual Property</h3><p class="text-sm text-slate-400">Designs, logos, and original materials remain protected against unauthorized copying.</p></div>
+            <div class="glass-card hover-lift reveal stagger-4 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">4. Limitation of Liability</h3><p class="text-sm text-slate-400">Automated checks offer guidance and do not replace professional legal advice.</p></div>
+            <div class="glass-card hover-lift reveal stagger-5 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">5. Account Suspension &amp; Deletion</h3><p class="text-sm text-slate-400">Defines when accounts may be suspended and how users can permanently delete them.</p></div>
+            <div class="glass-card hover-lift reveal stagger-6 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">6. Payments, Subscriptions &amp; Refunds</h3><p class="text-sm text-slate-400">Details billing cycles, auto-renewals, cancellation steps, and refund eligibility.</p></div>
+            <div class="glass-card hover-lift reveal stagger-1 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">7. Prohibited Activities</h3><p class="text-sm text-slate-400">Bans fraud, spam, unauthorized scraping, malware, and security bypass attempts.</p></div>
+            <div class="glass-card hover-lift reveal stagger-2 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">8. Updates &amp; Governing Law</h3><p class="text-sm text-slate-400">States how terms evolve and which jurisdiction governs any disputes.</p></div>
+          </div>
+
+          <div class="glass-card reveal p-7 space-y-4 border-indigo-500/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-bold text-white">Terms &amp; Conditions Checker</h3>
+                <p class="text-xs text-slate-400">Paste any service agreement or terms text below to review obligations.</p>
+              </div>
+              <button type="button" id="clear-terms-btn" class="text-xs font-semibold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 self-start">Clear Text</button>
+            </div>
+            <textarea id="terms-input" rows="4" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60" placeholder="Paste Terms &amp; Conditions text here..."></textarea>
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-xs text-slate-400 font-mono">Characters: <strong id="terms-char-count" class="text-indigo-300">0</strong></span>
+              <button type="button" id="analyze-terms-btn" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">Check Terms</button>
+            </div>
+            <div id="terms-result" class="hidden rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-2"></div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <a href="#privacy-policies" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">↑ Previous</a>
+            <a href="#permission-checker" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-400/50 text-slate-100 font-bold text-sm transition">
+              <span>Next: App Permission Checker</span><span class="text-emerald-400 arrow-bounce">↓</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- SUB-SECTION 3: BUILT-IN APP PERMISSION CHECKER -->
+        <section id="permission-checker" data-section="permission-checker" class="space-y-9">
+          <div class="reveal border-b border-slate-800/90 pb-5">
+            <span class="inline-flex items-center gap-2 text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 px-3 py-1 rounded-full mb-2.5">
+              PRIVACY HUB &bull; 03 / 04 &bull; BUILT-IN CHECKER
+            </span>
+            <h2 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">App Permission Checker</h2>
+            <p class="text-slate-400 mt-2 max-w-2xl">Toggle permissions to immediately detect harmful combinations like Accessibility, SMS reading, and OTP interception.</p>
+          </div>
+
+          <div class="glass-card reveal p-7 space-y-7 border-emerald-500/20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-5 space-y-2">
+                <label for="app-type-select" class="block text-sm font-bold text-slate-200">Select App Category</label>
+                <select id="app-type-select" class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60">
+                  <option value="utility">Utility (Calculator / Flashlight / Notes)</option>
+                  <option value="photo">Photo / Video Editor</option>
+                  <option value="social">Social / Messaging App</option>
+                  <option value="game">Game / Entertainment</option>
+                  <option value="banking">Banking / Finance App</option>
+                </select>
+              </div>
+              <div class="lg:col-span-3 flex items-center gap-2.5 lg:pt-7">
+                <button type="button" id="preset-risky-btn" class="flex-1 py-3 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-bold transition">Test Risky App</button>
+                <button type="button" id="deny-all-perms" class="flex-1 py-3 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">Reset All</button>
+              </div>
+              <div class="lg:col-span-4 flex items-center gap-4 bg-slate-950/80 border border-slate-700/80 rounded-2xl px-5 py-3">
+                <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+                  <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="26" stroke="rgba(148,163,184,0.18)" stroke-width="6" fill="none" />
+                    <circle id="risk-ring-circle" cx="32" cy="32" r="26" stroke="#34d399" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36" style="transition: stroke-dashoffset 0.45s cubic-bezier(0.22,1,0.36,1), stroke 0.3s ease;" />
+                  </svg>
+                  <span id="risk-score-text" class="absolute font-display text-base font-bold text-white">0</span>
+                </div>
+                <div class="leading-snug min-w-0">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Live Risk Verdict</div>
+                  <div id="risk-verdict-title" class="font-display text-lg font-bold text-emerald-400">Safe</div>
+                  <div id="risk-enabled-subtitle" class="text-xs text-slate-400">0 of 9 enabled</div>
+                </div>
+              </div>
+            </div>
+
+              <div id="permissions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            <div id="live-verdict-panel" class="rounded-2xl border p-6 space-y-4 transition-all duration-300"></div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <a href="#terms-conditions" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">↑ Previous</a>
+            <a href="#privacy-guide" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/50 text-slate-100 font-bold text-sm transition">
+              <span>Next: Privacy Guide</span><span class="text-amber-400 arrow-bounce">↓</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- SUB-SECTION 4: PRIVACY GUIDE (4 Basic Points + English Q&A) -->
+        <section id="privacy-guide" data-section="privacy-guide" class="space-y-9">
+          <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800/90 pb-5">
+            <div>
+              <span class="inline-flex items-center gap-2 text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 px-3 py-1 rounded-full mb-2.5">
+                PRIVACY HUB &bull; 04 / 04
+              </span>
+              <h2 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">Privacy Guide</h2>
+              <p class="text-slate-400 mt-2 max-w-2xl">Four basic, everyday tips to protect your privacy. Click any card to mark it as read.</p>
+            </div>
+            <span class="text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-2 rounded-xl self-start">
+              Checklist: <strong id="guide-done-count">0</strong> / 4
+            </span>
+          </div>
+
+          <div id="guide-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+
+          <div class="glass-card reveal p-7 space-y-4 border-amber-500/25">
+            <div>
+              <h3 class="text-lg font-bold text-white">Ask the Privacy Guide</h3>
+              <p class="text-xs text-slate-400">Have a question about app safety or privacy? <span class="text-amber-300 font-semibold">Please ask your question in English.</span></p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="guide-question-input" type="text" class="flex-1 rounded-xl border border-slate-700 bg-slate-950/75 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" placeholder="Write your question in English (e.g., Should I share my OTP with anyone?)" />
+              <button type="button" id="ask-guide-btn" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shrink-0">Send Question</button>
+            </div>
+            <div id="guide-result" class="hidden rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-2"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <a href="#permission-checker" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">↑ Previous</a>
+            <button type="button" data-suite-jump="apk-scanner" class="btn-glow px-6 py-2.5 rounded-xl text-white font-bold text-sm">Open Next Tool: APK Scanner →</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- =========================================================== -->
+    <!-- TOOL 2: APK / MOD APK VIRUS & RISK SCANNER                  -->
+    <!-- =========================================================== -->
+    <div id="view-apk-scanner" class="suite-view">
+      <div class="max-w-5xl mx-auto px-6 py-16 space-y-10">
+        <div class="text-center space-y-3">
+          <span class="inline-flex items-center gap-2 text-xs font-bold text-rose-300 bg-rose-500/10 border border-rose-400/30 px-3.5 py-1 rounded-full">
+            MODULE 02 &bull; APK &amp; MOD APK INSPECTOR
+          </span>
+          <h1 class="text-4xl lg:text-5xl font-bold"><span class="gradient-text">APK Virus &amp; Risk Scanner</span></h1>
+          <p class="text-slate-400 max-w-2xl mx-auto text-sm lg:text-base">
+            Inspect any Android APK file name, package source, or Mod APK download before installing to spot common tampering and malware red flags.
+          </p>
+        </div>
+
+        <div class="glass-card p-8 space-y-6 border-rose-500/20">
+          <!-- File Drop Zone -->
+          <label id="apk-drop-zone" for="apk-file-input" class="drop-zone block cursor-pointer rounded-2xl border-2 border-dashed border-slate-700 hover:border-teal-400/60 bg-slate-950/60 p-10 text-center space-y-3 transition">
+            <input id="apk-file-input" type="file" accept=".apk,.xapk,.apks,.zip" class="hidden" />
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-3xl">📦</div>
+            <div class="text-base font-bold text-white" id="apk-file-label">Drop an APK file here or click to browse</div>
+            <p class="text-xs text-slate-400">Supports <code class="text-slate-200">.apk</code>, <code class="text-slate-200">.xapk</code>, and <code class="text-slate-200">.apks</code> — inspected locally right in your browser.</p>
+          </label>
+
+          <!-- Or Paste APK Name / Source URL -->
+          <div class="flex items-center gap-3 text-xs text-slate-500 font-semibold">
+            <div class="flex-1 h-px bg-slate-800"></div><span>OR CHECK BY FILE NAME / LINK</span><div class="flex-1 h-px bg-slate-800"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="apk-name-input" type="text" class="flex-1 rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/60" placeholder="e.g., WhatsApp_Pro_MOD_v9.apk or free-coins-hack.apk" />
+            <button type="button" id="scan-apk-btn" class="btn-glow px-8 py-3.5 rounded-xl text-white font-bold text-sm shrink-0">Scan APK</button>
+          </div>
+
+          <!-- Scan Progress Bar -->
+          <div id="apk-scanning-bar" class="hidden space-y-2">
+            <div class="flex items-center justify-between text-xs text-teal-300 font-semibold">
+              <span>Inspecting file metadata &amp; mod-risk indicators...</span>
+              <span class="font-mono">SCANNING</span>
+            </div>
+            <div class="relative h-2 w-full rounded-full bg-slate-800 overflow-hidden scan-bar"></div>
+          </div>
+
+          <!-- Results Box -->
+          <div id="apk-result-box" class="hidden rounded-2xl border p-6 space-y-4"></div>
+
+          <!-- Quick Safety Note -->
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 text-xs text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">Note:</strong> Real virus and APK signature analysis is handled by the backend scanning service rather than a local name check.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================== -->
+    <!-- TOOL 3: BUILT-IN PASSWORD STRENGTH CHECKER & GENERATOR      -->
+    <!-- =========================================================== -->
+    <div id="view-password-checker" class="suite-view">
+      <div class="max-w-5xl mx-auto px-6 py-16 space-y-10">
+        <div class="text-center space-y-3">
+          <span class="inline-flex items-center gap-2 text-xs font-bold text-indigo-300 bg-indigo-500/10 border border-indigo-400/30 px-3.5 py-1 rounded-full">
+            MODULE 03 &bull; PASSWORD SECURITY
+          </span>
+          <h1 class="text-4xl lg:text-5xl font-bold"><span class="gradient-text">Password Strength Checker</span></h1>
+          <p class="text-slate-400 max-w-2xl mx-auto text-sm lg:text-base">
+            Test how strong your password is right inside your browser — nothing you type here is stored or sent anywhere.
+          </p>
+        </div>
+
+        <div class="glass-card p-8 space-y-7 border-indigo-500/20">
+          <!-- Input with Show/Hide & Copy -->
+          <div class="space-y-2.5">
+            <label for="pw-input" class="block text-sm font-bold text-slate-200">Enter a Password to Test</label>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <input id="pw-input" type="password" autocomplete="off" class="w-full rounded-xl border border-slate-700 bg-slate-950/85 px-4 py-3.5 pr-20 text-base font-mono text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60" placeholder="Type a password to inspect..." />
+                <button type="button" id="pw-toggle-vis" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-teal-300 hover:text-teal-200 px-2 py-1">Show</button>
+              </div>
+              <button type="button" id="pw-copy-btn" class="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold transition shrink-0">Copy</button>
+              <button type="button" id="pw-gen-btn" class="btn-glow px-6 py-3.5 rounded-xl text-white text-sm font-bold shrink-0">Generate Strong</button>
+            </div>
+          </div>
+
+          <!-- Strength Bar & Crack Time -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-bold text-slate-200">Strength: <span id="pw-strength-label" class="text-slate-400">Waiting for input</span></span>
+              <span class="text-xs font-mono text-slate-400">Est. crack time: <strong id="pw-crack-time" class="text-white">—</strong></span>
+            </div>
+            <div class="h-3 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div id="pw-strength-bar" class="h-full w-0 rounded-full bg-slate-600 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <!-- Live Requirements Checklist -->
+          <div id="pw-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================== -->
+    <!-- TOOL 4: LINK & SCAM CHECKER                                 -->
+    <!-- =========================================================== -->
+    <div id="view-link-checker" class="suite-view">
+      <div class="max-w-5xl mx-auto px-6 py-16 space-y-10">
+        <div class="text-center space-y-3">
+          <span class="inline-flex items-center gap-2 text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 px-3.5 py-1 rounded-full">
+            MODULE 04 &bull; PHISHING &amp; URL GUARD
+          </span>
+          <h1 class="text-4xl lg:text-5xl font-bold"><span class="gradient-text">Phishing Checker</span></h1>
+          <p class="text-slate-400 max-w-2xl mx-auto text-sm lg:text-base">
+            Paste any suspicious link or short URL before clicking to inspect common phishing traps, fake domains, and unsafe protocols.
+          </p>
+        </div>
+
+        <div class="glass-card p-8 space-y-6 border-amber-500/20">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="link-input" type="text" class="flex-1 rounded-xl border border-slate-700 bg-slate-950/85 px-4 py-3.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" placeholder="e.g., http://free-prize-login.xyz/verify-account" />
+            <button type="button" id="check-link-btn" class="px-8 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shrink-0">Check Link</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="text-slate-400 self-center mr-1">Try sample:</span>
+            <button type="button" data-sample-link="https://www.google.com" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">Safe HTTPS</button>
+            <button type="button" data-sample-link="http://192.168.1.50/bank-login-verify-otp.apk" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700">Suspicious Scam URL</button>
+          </div>
+
+          <div id="link-result-box" class="hidden rounded-2xl border p-6 space-y-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/60 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+          <div class="font-display text-white font-bold text-lg">PrivacyShield</div>
+          <p class="text-xs text-slate-400 mt-1">All-in-One Suite: Privacy Hub, APK Scanner, Password Checker &amp; Phishing Checker.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-5 text-xs font-semibold text-slate-400">
+          <button type="button" data-suite-jump="privacy-hub" class="hover:text-teal-300 transition">Privacy Hub</button>
+          <button type="button" data-suite-jump="apk-scanner" class="hover:text-rose-300 transition">APK Scanner</button>
+          <button type="button" data-suite-jump="password-checker" class="hover:text-indigo-300 transition">Password Checker</button>
+          <button type="button" data-suite-jump="link-checker" class="hover:text-amber-300 transition">Phishing Checker</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- FLOATING ANIMATED ROBOT -->
+  <div id="floating-robot" class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <div id="robot-panel" class="hidden w-80 sm:w-96 rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-teal-400/35 shadow-[0_24px_60px_rgba(0,0,0,0.85)] overflow-hidden">
+      <div class="bg-gradient-to-r from-teal-600 to-indigo-600 px-4 py-3 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
+          <span class="font-display font-bold text-sm">ShieldBot Assistant</span>
+        </div>
+        <button id="close-robot-panel" type="button" class="text-white/80 hover:text-white text-xl leading-none px-1" aria-label="Close">×</button>
+      </div>
+      <div id="robot-messages" class="p-4 h-56 overflow-y-auto space-y-3 bg-slate-950/70 text-xs">
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 leading-relaxed">
+          Hi! I'm <strong class="text-teal-300">ShieldBot</strong>. Switch between our 4 security tools above, or ask me a privacy question in English below.
+        </div>
+      </div>
+      <form id="robot-chat-form" class="p-3 bg-slate-900 border-t border-slate-800 flex items-center gap-2">
+        <input id="robot-chat-input" type="text" class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Type your question in English..." />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition shrink-0">Send</button>
+      </form>
+    </div>
+
+    <div class="flex items-end gap-3">
+      <div id="robot-bubble" class="hidden sm:block max-w-[210px] glass-card border-teal-400/30 rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs text-slate-200 leading-snug mb-8 shadow-xl">
+        Active: <strong id="robot-section-label" class="text-teal-300">Privacy Hub</strong>
+      </div>
+      <div class="flex flex-col items-center">
+        <button id="robot-trigger" type="button" class="robot-bob w-20 h-20 rounded-full bg-slate-900/95 border-2 border-teal-400/50 shadow-[0_0_28px_rgba(45,212,191,0.35)] hover:shadow-[0_0_40px_rgba(45,212,191,0.6)] flex items-center justify-center p-1 transition focus:outline-none focus:ring-4 focus:ring-teal-400/30" aria-label="Open ShieldBot">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="12" r="5" fill="none" stroke="#2dd4bf" stroke-width="2" class="robot-signal" />
+            <line x1="50" y1="26" x2="50" y2="14" stroke="#5eead4" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="50" cy="12" r="4.5" fill="#2dd4bf" />
+            <rect x="12" y="42" width="8" height="17" rx="4" fill="#6366f1" />
+            <rect x="80" y="42" width="8" height="17" rx="4" fill="#6366f1" />
+            <g class="robot-arm">
+              <path d="M80 70 Q93 62 91 48" stroke="#2dd4bf" stroke-width="6" stroke-linecap="round" fill="none" />
+              <circle cx="91" cy="46" r="4.5" fill="#818cf8" />
+            </g>
+            <rect x="20" y="26" width="60" height="44" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+            <rect x="25" y="31" width="50" height="34" rx="12" fill="#0f172a" />
+            <rect x="29" y="37" width="42" height="22" rx="9" fill="#0d9488" opacity="0.22" />
+            <ellipse cx="40" cy="47" rx="5.5" ry="6" fill="#2dd4bf" class="robot-eye" />
+            <ellipse cx="60" cy="47" rx="5.5" ry="6" fill="#2dd4bf" class="robot-eye" />
+            <circle cx="38.5" cy="45" r="2" fill="#ffffff" />
+            <circle cx="58.5" cy="45" r="2" fill="#ffffff" />
+            <path d="M43 56 Q50 61 57 56" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" fill="none" />
+            <rect x="30" y="72" width="40" height="18" rx="9" fill="url(#shieldGrad)" />
+            <circle cx="50" cy="81" r="3.6" fill="#ffffff" opacity="0.95" />
+          </svg>
+        </button>
+        <div class="robot-shadow w-12 h-2 rounded-full bg-teal-400/30 blur-sm mt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 bg-slate-900/95 border border-teal-400/40 text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-2xl transition-all duration-300"></div>
+
+  <script>
+    const ANALYZER_ENDPOINT = "/.netlify/functions/analyzer";
+    let activeSuite = "privacy-hub";
+    let currentSectionId = "privacy-policies";
+
+    const SUITE_LABELS = {
+      "privacy-hub": "Privacy Hub",
+      "apk-scanner": "APK Scanner",
+      "password-checker": "Password Checker",
+      "link-checker": "Phishing Checker",
+    };
+
+    const SUB_LABELS = {
+      "privacy-policies": "Privacy Policies",
+      "terms-conditions": "Terms & Conditions",
+      "permission-checker": "Permission Checker",
+      "privacy-guide": "Privacy Guide",
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "-translate-y-2");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("opacity-100", "translate-y-0");
+        el.classList.add("opacity-0", "-translate-y-2");
+      }, 2600);
+    }
+
+    // =========================================================
+    // 1. TOP-LEVEL 4-TOOL SUITE SWITCHER
+    // =========================================================
+    function switchSuite(suiteId) {
+      if (!SUITE_LABELS[suiteId]) return;
+      activeSuite = suiteId;
+
+      document.querySelectorAll(".suite-view").forEach((v) => v.classList.remove("active"));
+      const view = document.getElementById(`view-${suiteId}`);
+      if (view) view.classList.add("active");
+
+      document.querySelectorAll("[data-suite-tab]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.suiteTab === suiteId);
+      });
+
+      // Show secondary Privacy Hub bar only inside Privacy Hub
+      document.getElementById("privacy-subnav").style.display = suiteId === "privacy-hub" ? "block" : "none";
+
+      // Update robot context bubble
+      const label = document.getElementById("robot-section-label");
+      if (label) {
+        label.textContent = suiteId === "privacy-hub" ? (SUB_LABELS[currentSectionId] || "Privacy Hub") : SUITE_LABELS[suiteId];
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-suite-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchSuite(btn.dataset.suiteTab));
+    });
+    document.querySelectorAll("[data-suite-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => switchSuite(btn.dataset.suiteJump));
+    });
+
+    // Silent background call for Policy, Terms, Guide Q&A, and ShieldBot
+    async function sendToAnalyzer(payload, targetEl, buttonEl, originalBtnText) {
+      if (buttonEl) { buttonEl.disabled = true; buttonEl.innerHTML = `<span class="spinner"></span><span>Analyzing...</span>`; }
+      if (targetEl) {
+        targetEl.classList.remove("hidden");
+        targetEl.innerHTML = `<div class="flex items-center gap-3 text-sm text-slate-300"><span class="w-4 h-4 rounded-full border-2 border-teal-400 border-t-transparent animate-spin"></span><span>Reviewing your request...</span></div>`;
+      }
+      try {
+        const res = await fetch(ANALYZER_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const ct = res.headers.get("content-type") || "";
+        const data = ct.includes("application/json") ? await res.json() : await res.text();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (targetEl) {
+          const summary = data && typeof data === "object" ? data.summary || data.reply || data.message || JSON.stringify(data, null, 2) : String(data);
+          targetEl.innerHTML = `<div class="flex items-center gap-2 text-emerald-400 font-bold text-sm"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span><span>Analysis Result</span></div><p class="text-sm text-slate-100 leading-relaxed whitespace-pre-wrap">${escapeHtml(summary)}</p>`;
+        }
+        return { ok: true, data };
+      } catch (_) {
+        if (targetEl) {
+          targetEl.innerHTML = `<div class="flex items-center gap-2 text-amber-300 font-bold text-sm"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>Service Unavailable Right Now</span></div><p class="text-xs text-slate-400">This analyzer could not reach the analysis service right now. Please try again later.</p>`;
+        }
+        return { ok: false };
+      } finally {
+        if (buttonEl) { buttonEl.disabled = false; buttonEl.innerHTML = `<span>${escapeHtml(originalBtnText)}</span>`; }
+      }
+    }
+
+    // =========================================================
+    // 2. PRIVACY HUB: BUILT-IN PERMISSION CHECKER
+    // =========================================================
+    const PERMISSIONS = [
+      { id: "accessibility", label: "Accessibility Service", desc: "Can read your screen and perform taps automatically", icon: "♿", level: "critical", points: 35, warning: "Very dangerous on untrusted apps. Accessibility lets an app watch your screen, steal passwords, and click buttons silently.", allowed: false },
+      { id: "sms", label: "SMS / Message Reading", desc: "Read incoming and stored text messages", icon: "💬", level: "critical", points: 30, warning: "Exposes private chats and bank alerts. Most non-messaging apps have no reason to read SMS.", allowed: false },
+      { id: "otp", label: "OTP / Notification Access", desc: "Read notifications and intercept verification codes", icon: "🔐", level: "critical", points: 32, warning: "Allows apps to capture 2FA codes and banking OTPs automatically — major account-takeover risk.", allowed: false },
+      { id: "install_apps", label: "Install Unknown Apps", desc: "Download and install external APKs silently", icon: "📦", level: "high", points: 22, warning: "Bypasses store checks and lets an app drop harmful software onto your device.", allowed: false },
+      { id: "contacts", label: "Contacts", desc: "Read saved names, phone numbers, and emails", icon: "👥", level: "high", points: 14, warning: "Exposes your address book. Only messaging or caller-ID apps truly need this.", allowed: false },
+      { id: "location", label: "Location / GPS", desc: "Track approximate or precise coordinates", icon: "📍", level: "medium", points: 10, warning: "Can reveal home and work locations. Prefer 'Only while using the app'.", allowed: false },
+      { id: "microphone", label: "Microphone", desc: "Record audio and voice input", icon: "🎙️", level: "medium", points: 10, warning: "Sensitive permission — allow only for calling or recording apps you trust.", allowed: false },
+      { id: "camera", label: "Camera", desc: "Capture photos and record video", icon: "📷", level: "medium", points: 8, warning: "Only grant camera access to apps that visibly require photos or scanning.", allowed: false },
+      { id: "storage", label: "Storage & Files", desc: "Access saved photos, downloads, and documents", icon: "🗂️", level: "low", points: 6, warning: "Use scoped file pickers instead of full storage access whenever possible.", allowed: false },
+    ];
+
+    const CATEGORY_SENSITIVITY = {
+      utility: { label: "Utility App", unexpected: ["accessibility","sms","otp","contacts","location","microphone","camera","install_apps"], multiplier: 1.25 },
+      photo: { label: "Photo / Video Editor", unexpected: ["accessibility","sms","otp","contacts","install_apps"], multiplier: 1.15 },
+      social: { label: "Social / Messaging App", unexpected: ["accessibility","install_apps","otp"], multiplier: 0.9 },
+      game: { label: "Game / Entertainment", unexpected: ["accessibility","sms","otp","contacts","location","install_apps"], multiplier: 1.25 },
+      banking: { label: "Banking / Finance App", unexpected: ["accessibility","install_apps"], multiplier: 1.0 },
+    };
+
+    function evaluatePermissions() {
+      const cat = CATEGORY_SENSITIVITY[document.getElementById("app-type-select").value];
+      const enabled = PERMISSIONS.filter((p) => p.allowed);
+      let rawScore = 0;
+      const warnings = [];
+      enabled.forEach((p) => {
+        const unexpected = cat.unexpected.includes(p.id);
+        rawScore += p.points * (unexpected ? cat.multiplier : 0.65);
+        warnings.push({ ...p, unexpected });
+      });
+
+      const hasAcc = enabled.some((p) => p.id === "accessibility");
+      const hasSms = enabled.some((p) => p.id === "sms");
+      const hasOtp = enabled.some((p) => p.id === "otp");
+      const hasInstall = enabled.some((p) => p.id === "install_apps");
+      const comboAlerts = [];
+      if (hasAcc && (hasSms || hasOtp)) { rawScore += 20; comboAlerts.push("Critical Combo: Accessibility + SMS/OTP Reading can steal passwords and bypass 2FA completely."); }
+      if (hasInstall && hasAcc) { rawScore += 15; comboAlerts.push("High Malware Pattern: Accessibility + Install Unknown Apps enables silent malware installs."); }
+      if (hasSms && hasOtp) { rawScore += 10; comboAlerts.push("Double OTP Exposure: Both SMS reading and OTP access are active."); }
+
+      const score = Math.min(100, Math.round(rawScore));
+      let verdict = "Safe", color = "#34d399", textClass = "text-emerald-400", panelStyle = "bg-emerald-500/10 border-emerald-500/35", desc = "No risky permissions selected. This setup looks safe.";
+      if (score >= 60 || (hasAcc && (hasSms || hasOtp))) {
+        verdict = "Harmful / Dangerous"; color = "#fb7185"; textClass = "text-rose-400"; panelStyle = "bg-rose-500/10 border-rose-500/45";
+        desc = `This ${cat.label} requests intrusive permissions that can steal messages, OTP codes, or control your screen. Avoid or disable immediately.`;
+      } else if (score >= 32 || hasAcc || hasOtp || hasSms) {
+        verdict = "High Risk"; color = "#f59e0b"; textClass = "text-amber-400"; panelStyle = "bg-amber-500/10 border-amber-500/40";
+        desc = `Sensitive permissions are enabled for a ${cat.label}. Proceed only if you fully trust the developer.`;
+      } else if (score >= 12) {
+        verdict = "Use Caution"; color = "#38bdf8"; textClass = "text-sky-400"; panelStyle = "bg-sky-500/10 border-sky-500/35";
+        desc = `Moderate permissions active. Prefer 'Only while using the app' where possible.`;
+      }
+
+      const circ = 2 * Math.PI * 26;
+      
+      const ring = document.getElementById("risk-ring-circle");
+      ring.style.strokeDashoffset = circ - (score / 100) * circ;
+      ring.style.stroke = color;
+      document.getElementById("risk-score-text").textContent = score;
+      const titleEl = document.getElementById("risk-verdict-title");
+      titleEl.textContent = verdict; titleEl.className = `font-display text-lg font-bold ${textClass}`;
+      document.getElementById("risk-enabled-subtitle").textContent = `${enabled.length} of ${PERMISSIONS.length} enabled`;
+
+      const panel = document.getElementById("live-verdict-panel");
+      panel.className = `rounded-2xl border p-6 space-y-4 transition-all duration-300 ${panelStyle}`;
+      const order = { critical: 0, high: 1, medium: 2, low: 3 };
+      warnings.sort((a,b) => order[a.level] - order[b.level]);
+      const pill = (l) => l === "critical" ? "bg-rose-500/20 text-rose-300 border-rose-500/40" : l === "high" ? "bg-amber-500/20 text-amber-300 border-amber-500/40" : l === "medium" ? "bg-sky-500/20 text-sky-300 border-sky-500/40" : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+
+      panel.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div><div class="font-display text-xl font-bold ${textClass}">${verdict} &mdash; Risk Score ${score}/100</div><p class="text-sm text-slate-300 mt-1">${escapeHtml(desc)}</p></div>
+          <span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-slate-950/60 border border-slate-700 text-slate-200 self-start">${escapeHtml(cat.label)}</span>
+        </div>
+        ${comboAlerts.map((m) => `<div class="p-3 rounded-xl bg-rose-950/70 border border-rose-500/50 text-xs font-semibold text-rose-200">⚠ ${escapeHtml(m)}</div>`).join("")}
+        ${warnings.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${warnings.map((w) => `<div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1"><div class="flex items-center justify-between"><span class="text-xs font-bold text-white">${w.icon} ${w.label}</span><span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${pill(w.level)}">${w.level}</span></div><p class="text-[11px] text-slate-400">${escapeHtml(w.warning)}</p></div>`).join("")}</div>` : `<div class="text-xs text-slate-300 bg-slate-950/50 border border-slate-800 rounded-xl p-4">Toggle any permission above (like <strong>Accessibility Service</strong>, <strong>SMS</strong>, or <strong>OTP Access</strong>) to inspect its safety immediately.</div>`}
+      `;
+    }
+
+    function renderPermissions() {
+      const chip = (l) => l === "critical" ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35">Critical</span>` : l === "high" ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35">High Risk</span>` : l === "medium" ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/35">Medium</span>` : `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Low</span>`;
+      const style = (l) => l === "critical" ? "bg-rose-500/10 border-rose-500/55" : l === "high" ? "bg-amber-500/10 border-amber-400/50" : l === "medium" ? "bg-sky-500/10 border-sky-400/50" : "bg-emerald-500/10 border-emerald-400/50";
+      document.getElementById("permissions-grid").innerHTML = PERMISSIONS.map((p) => `
+        <div class="p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${p.allowed ? style(p.level) : "bg-slate-950/60 border-slate-800 hover:border-slate-700"}">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center gap-2"><span class="text-xl">${p.icon}</span><h4 class="text-sm font-bold text-white leading-tight">${p.label}</h4></div>
+            <p class="text-xs text-slate-400">${p.desc}</p>
+            <div class="flex items-center gap-2 pt-0.5">${chip(p.level)}<span class="text-[10px] font-semibold ${p.allowed ? "text-white" : "text-slate-500"}">${p.allowed ? "Allowed" : "Off"}</span></div>
+          </div>
+          <button type="button" role="switch" aria-checked="${p.allowed}" aria-label="${p.label}" data-perm-id="${p.id}" class="toggle-btn risk-${p.level} mt-1"><span class="toggle-thumb"></span></button>
+        </div>
+      `).join("");
+      evaluatePermissions();
+    }
+
+    document.getElementById("permissions-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-perm-id]");
+      if (!btn) return;
+      const p = PERMISSIONS.find((x) => x.id === btn.dataset.permId);
+      if (p) { p.allowed = !p.allowed; renderPermissions(); }
+    });
+    document.getElementById("app-type-select").addEventListener("change", evaluatePermissions);
+    document.getElementById("preset-risky-btn").addEventListener("click", () => {
+      PERMISSIONS.forEach((p) => (p.allowed = ["accessibility","sms","otp","contacts"].includes(p.id)));
+      renderPermissions(); showToast("Loaded risky permission preset");
+    });
+    document.getElementById("deny-all-perms").addEventListener("click", () => {
+      PERMISSIONS.forEach((p) => (p.allowed = false));
+      renderPermissions(); showToast("All permissions reset");
+    });
+
+    // =========================================================
+    // 3. PRIVACY HUB: 4-POINT PRIVACY GUIDE
+    // =========================================================
+    const GUIDE_ITEMS = [
+      { id: "g1", icon: "📖", accent: "teal", title: "Read Before You Agree", desc: "Always read the Terms & Conditions and Privacy Policy before clicking Accept or Agree, so you know what data you are sharing." },
+      { id: "g2", icon: "🔒", accent: "indigo", title: "Never Share Passwords or OTPs", desc: "Never give your password, PIN, or verification code (OTP) to anyone — not even by phone, message, or inside unknown forms." },
+      { id: "g3", icon: "🔍", accent: "emerald", title: "Check App Permissions First", desc: "Before allowing access, ask yourself if the app really needs it. Avoid giving simple apps access to messages, contacts, or Accessibility." },
+      { id: "g4", icon: "✋", accent: "amber", title: "Be Careful Where You Enter Info", desc: "Only enter personal details, phone numbers, or bank info on trusted websites and apps. Double-check any link before opening it." },
+    ];
+    const GUIDE_CHECKED = new Set();
+
+    function renderGuide() {
+      const borders = { teal: "border-t-teal-400", indigo: "border-t-indigo-400", emerald: "border-t-emerald-400", amber: "border-t-amber-400" };
+      document.getElementById("guide-grid").innerHTML = GUIDE_ITEMS.map((g, i) => {
+        const done = GUIDE_CHECKED.has(g.id);
+        return `
+        <article data-guide-id="${g.id}" data-done="${done}" class="guide-card glass-card hover-lift reveal visible p-6 border-t-4 ${borders[g.accent]} cursor-pointer select-none space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-xl">${g.icon}</span>
+            <span class="w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold transition ${done ? "bg-emerald-500 border-emerald-400 text-slate-950" : "border-slate-600 text-slate-400"}">${done ? "✓" : `0${i+1}`}</span>
+          </div>
+          <h3 class="text-lg font-bold text-white">${g.title}</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">${g.desc}</p>
+        </article>`;
+      }).join("");
+      document.getElementById("guide-done-count").textContent = GUIDE_CHECKED.size;
+    }
+    document.getElementById("guide-grid").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-guide-id]");
+      if (!card) return;
+      GUIDE_CHECKED.has(card.dataset.guideId) ? GUIDE_CHECKED.delete(card.dataset.guideId) : GUIDE_CHECKED.add(card.dataset.guideId);
+      renderGuide();
+    });
+
+    // =========================================================
+    // 4. TOOL 2: APK / MOD APK RISK SCANNER
+    // =========================================================
+    let selectedApkFile = null;
+    const apkFileInput = document.getElementById("apk-file-input");
+    const apkDropZone = document.getElementById("apk-drop-zone");
+
+    function handleApkSelection(file) {
+      if (!file) return;
+      selectedApkFile = file;
+      const mb = (file.size / (1024 * 1024)).toFixed(2);
+      document.getElementById("apk-file-label").textContent = `Selected: ${file.name} (${mb} MB)`;
+      document.getElementById("apk-name-input").value = file.name;
+    }
+
+    apkFileInput.addEventListener("change", (e) => handleApkSelection(e.target.files[0]));
+    apkDropZone.addEventListener("dragover", (e) => { e.preventDefault(); apkDropZone.classList.add("drag-over"); });
+    apkDropZone.addEventListener("dragleave", () => apkDropZone.classList.remove("drag-over"));
+    apkDropZone.addEventListener("drop", (e) => { e.preventDefault(); apkDropZone.classList.remove("drag-over"); handleApkSelection(e.dataTransfer.files[0]); });
+
+    document.getElementById("scan-apk-btn").addEventListener("click", (e) => {
+      const inputVal = document.getElementById("apk-name-input").value.trim();
+      if (!inputVal && !selectedApkFile) return showToast("Please select an APK file or enter its name");
+      const target = inputVal || (selectedApkFile ? selectedApkFile.name : "");
+      const box = document.getElementById("apk-result-box");
+      box.className = "rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-2";
+      sendToAnalyzer(
+        { task: "apk_scan", target, fileSize: selectedApkFile ? selectedApkFile.size : null },
+        box,
+        e.currentTarget,
+        "Scan APK"
+      );
+    });
+
+    // =========================================================
+    // 5. TOOL 3: BUILT-IN PASSWORD CHECKER & GENERATOR
+    // =========================================================
+    const pwInput = document.getElementById("pw-input");
+    const COMMON_WORDS = ["password","123456","qwerty","admin","welcome","letmein","pakistan","111111","iloveyou","abc123"];
+
+    function evaluatePassword() {
+      const pw = pwInput.value;
+      const hasUpper = /[A-Z]/.test(pw);
+      const hasLower = /[a-z]/.test(pw);
+      const hasDigit = /[0-9]/.test(pw);
+      const hasRealSymbol = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(pw);
+      const onlyLettersAndSpaces = pw.length > 0 && /^[A-Za-z\s]+$/.test(pw);
+      const hasCommon = pw.length > 0 && COMMON_WORDS.some((w) => pw.toLowerCase().includes(w));
+      const classCount = [hasUpper, hasLower, hasDigit, hasRealSymbol].filter(Boolean).length;
+
+      const checks = [
+        { label: "At least 12 characters", pass: pw.length >= 12 },
+        { label: "Uppercase letter (A-Z)", pass: hasUpper },
+        { label: "Lowercase letter (a-z)", pass: hasLower },
+        { label: "Number (0-9)", pass: hasDigit },
+        { label: "Special symbol (!@#$%, not space)", pass: hasRealSymbol },
+        { label: "Not just a name or common word", pass: pw.length > 0 && !hasCommon && !onlyLettersAndSpaces },
+      ];
+
+      document.getElementById("pw-checklist").innerHTML = checks.map((c) => `
+        <div class="p-3 rounded-xl border text-xs font-semibold flex items-center gap-2.5 transition ${c.pass ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-300" : "bg-slate-950/60 border-slate-800 text-slate-400"}">
+          <span>${c.pass ? "✓" : "○"}</span><span>${c.label}</span>
+        </div>
+      `).join("");
+
+      const bar = document.getElementById("pw-strength-bar");
+      const label = document.getElementById("pw-strength-label");
+      const time = document.getElementById("pw-crack-time");
+
+      if (!pw) {
+        bar.style.width = "0%"; bar.className = "h-full rounded-full bg-slate-600 transition-all duration-300";
+        label.textContent = "Waiting for input"; label.className = "text-slate-400"; time.textContent = "—"; return;
+      }
+
+      let pool = 0;
+      if (hasLower) pool += 26;
+      if (hasUpper) pool += 26;
+      if (hasDigit) pool += 10;
+      if (hasRealSymbol) pool += 32;
+      const effectiveLen = pw.replace(/\s+/g, "").length;
+      const entropy = effectiveLen * Math.log2(pool || 1);
+
+      let pct = Math.min(100, Math.round((entropy / 85) * 100));
+      if (hasCommon) pct = Math.min(pct, 22);
+      if (onlyLettersAndSpaces) pct = Math.min(pct, 28);
+      if (effectiveLen < 8) pct = Math.min(pct, 25);
+      if (classCount <= 2) pct = Math.min(pct, 52);
+
+      if (pct >= 80 && classCount === 4 && effectiveLen >= 14 && !hasCommon) {
+        bar.className = "h-full rounded-full bg-emerald-400 transition-all duration-300";
+        label.textContent = "Very Strong"; label.className = "text-emerald-400"; time.textContent = "Centuries";
+      } else if (pct >= 62 && classCount >= 3 && effectiveLen >= 12 && !hasCommon && !onlyLettersAndSpaces) {
+        bar.className = "h-full rounded-full bg-teal-400 transition-all duration-300";
+        label.textContent = "Strong"; label.className = "text-teal-300"; time.textContent = "Years";
+      } else if (pct >= 38 && !hasCommon && !onlyLettersAndSpaces) {
+        bar.className = "h-full rounded-full bg-amber-400 transition-all duration-300";
+        label.textContent = "Moderate"; label.className = "text-amber-300"; time.textContent = "Days to Months";
+      } else {
+        bar.className = "h-full rounded-full bg-rose-500 transition-all duration-300";
+        label.textContent = onlyLettersAndSpaces ? "Weak (Name / Letters Only)" : "Weak";
+        label.className = "text-rose-400"; time.textContent = "Seconds to Hours";
+      }
+      bar.style.width = `${Math.max(10, pct)}%`;
+    }
+
+    pwInput.addEventListener("input", evaluatePassword);
+    document.getElementById("pw-toggle-vis").addEventListener("click", (e) => {
+      const hidden = pwInput.type === "password";
+      pwInput.type = hidden ? "text" : "password";
+      e.currentTarget.textContent = hidden ? "Hide" : "Show";
+    });
+    document.getElementById("pw-gen-btn").addEventListener("click", () => {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-+";
+      let out = "";
+      for (let i = 0; i < 16; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      pwInput.value = out; pwInput.type = "text";
+      document.getElementById("pw-toggle-vis").textContent = "Hide";
+      evaluatePassword();
+      showToast("Generated strong 16-character password");
+    });
+    document.getElementById("pw-copy-btn").addEventListener("click", () => {
+      if (!pwInput.value) return showToast("Nothing to copy yet");
+      try { navigator.clipboard.writeText(pwInput.value); }
+      catch (_) { pwInput.select(); document.execCommand("copy"); }
+      showToast("Password copied");
+    });
+
+    // =========================================================
+    // 6. TOOL 4: LINK & SCAM CHECKER
+    // =========================================================
+    function checkLink(rawUrl, btnEl) {
+      const urlStr = rawUrl.trim();
+      const box = document.getElementById("link-result-box");
+      if (!urlStr) return showToast("Please paste a URL first");
+      box.className = "rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-2";
+      sendToAnalyzer({ task: "phishing_check", url: urlStr }, box, btnEl || document.getElementById("check-link-btn"), "Check Link");
+    }
+
+    document.getElementById("check-link-btn").addEventListener("click", (e) => checkLink(document.getElementById("link-input").value, e.currentTarget));
+    document.querySelectorAll("[data-sample-link]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("link-input").value = btn.dataset.sampleLink;
+        checkLink(btn.dataset.sampleLink);
+      });
+    });
+
+    // =========================================================
+    // 7. SCROLL REVEAL, SUB-NAV SPY & PROGRESS BAR
+    // =========================================================
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => revealObs.observe(el));
+
+    const secObs = new IntersectionObserver((entries) => {
+      if (activeSuite !== "privacy-hub") return;
+      const visible = entries.filter((e) => e.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio);
+      if (visible.length > 0) {
+        currentSectionId = visible[0].target.dataset.section;
+        document.querySelectorAll("[data-subnav]").forEach((a) => a.classList.toggle("active", a.dataset.subnav === currentSectionId));
+        const label = document.getElementById("robot-section-label");
+        if (label) label.textContent = SUB_LABELS[currentSectionId] || "Privacy Hub";
+      }
+    }, { threshold: [0.2, 0.45, 0.7], rootMargin: "-140px 0px -30% 0px" });
+    document.querySelectorAll("section[data-section]").forEach((s) => secObs.observe(s));
+
+    window.addEventListener("scroll", () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      document.getElementById("scroll-progress").style.width = `${max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0}%`;
+    });
+
+    // =========================================================
+    // 8. POLICY, TERMS, GUIDE & ROBOT HANDLERS
+    // =========================================================
+    const policyInput = document.getElementById("policy-input");
+    policyInput.addEventListener("input", () => (document.getElementById("policy-char-count").textContent = policyInput.value.length));
+    document.getElementById("clear-policy-btn").addEventListener("click", () => { policyInput.value = ""; document.getElementById("policy-char-count").textContent = "0"; document.getElementById("policy-result").classList.add("hidden"); });
+    document.getElementById("analyze-policy-btn").addEventListener("click", (e) => {
+      const text = policyInput.value.trim();
+      if (!text) return showToast("Please paste a privacy policy first"), policyInput.focus();
+      sendToAnalyzer({ task: "privacy_policy", text }, document.getElementById("policy-result"), e.currentTarget, "Analyze Policy");
+    });
+
+    const termsInput = document.getElementById("terms-input");
+    termsInput.addEventListener("input", () => (document.getElementById("terms-char-count").textContent = termsInput.value.length));
+    document.getElementById("clear-terms-btn").addEventListener("click", () => { termsInput.value = ""; document.getElementById("terms-char-count").textContent = "0"; document.getElementById("terms-result").classList.add("hidden"); });
+    document.getElementById("analyze-terms-btn").addEventListener("click", (e) => {
+      const text = termsInput.value.trim();
+      if (!text) return showToast("Please paste terms text first"), termsInput.focus();
+      sendToAnalyzer({ task: "terms_conditions", text }, document.getElementById("terms-result"), e.currentTarget, "Check Terms");
+    });
+
+    document.getElementById("ask-guide-btn").addEventListener("click", (e) => {
+      const question = document.getElementById("guide-question-input").value.trim();
+      if (!question) return showToast("Please write your question in English"), document.getElementById("guide-question-input").focus();
+      sendToAnalyzer({ task: "privacy_guide_query", question }, document.getElementById("guide-result"), e.currentTarget, "Send Question");
+    });
+
+    const robotPanel = document.getElementById("robot-panel");
+    const robotBubble = document.getElementById("robot-bubble");
+    const robotMessages = document.getElementById("robot-messages");
+    document.getElementById("robot-trigger").addEventListener("click", () => {
+      const open = robotPanel.classList.contains("hidden");
+      robotPanel.classList.toggle("hidden", !open);
+      if (robotBubble) robotBubble.classList.toggle("sm:block", !open);
+    });
+    document.getElementById("close-robot-panel").addEventListener("click", () => {
+      robotPanel.classList.add("hidden");
+      if (robotBubble) robotBubble.classList.add("sm:block");
+    });
+    document.getElementById("robot-chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("robot-chat-input");
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = "";
+      robotMessages.insertAdjacentHTML("beforeend", `<div class="p-2.5 rounded-xl bg-teal-600 text-white ml-6 leading-relaxed">${escapeHtml(msg)}</div>`);
+      robotMessages.scrollTop = robotMessages.scrollHeight;
+      const res = await sendToAnalyzer({ task: "robot_chat", tool: activeSuite, section: currentSectionId, message: msg }, null, null, "");
+      if (res.ok) {
+        const text = res.data && typeof res.data === "object" ? res.data.reply || res.data.summary || res.data.message || JSON.stringify(res.data) : String(res.data);
+        robotMessages.insertAdjacentHTML("beforeend", `<div class="p-2.5 rounded-xl bg-slate-900 border border-emerald-500/40 text-emerald-200 mr-4 leading-relaxed">${escapeHtml(text)}</div>`);
+      } else {
+        robotMessages.insertAdjacentHTML("beforeend", `<div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 mr-4 leading-relaxed">Assistant is currently offline. Please try again later.</div>`);
+      }
+      robotMessages.scrollTop = robotMessages.scrollHeight;
+    });
+
+    // Init
+    renderPermissions();
+    renderGuide();
+    evaluatePassword();
+  </script>
+</body>
+</html>
