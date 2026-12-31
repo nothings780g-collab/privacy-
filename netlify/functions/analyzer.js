@@ -8,7 +8,7 @@ export async function handler(event) {
   }
 
   try {
-    const apiKey = process.env.API_KEY;
+    const apiKey = process.env.PRIVACY_API_KEY;
     if (!apiKey) {
       return {
         statusCode: 500,
