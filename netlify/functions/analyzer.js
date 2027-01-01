@@ -22,10 +22,10 @@ exports.handler = async function (event) {
     const body = JSON.parse(event.body || "{}");
     const { task, text, question, message, section, tool } = body;
 
-    // Limit huge policies so Netlify free-tier does not time out
-    const safeText = String(text || "").slice(0, 25000);
-    const safeQuestion = String(question || "").slice(0, 2000);
-    const safeMessage = String(message || "").slice(0, 2000);
+    // Limit huge text so Netlify free-tier does not time out
+    const safeText = String(text || "").slice(0, 18000);
+    const safeQuestion = String(question || "").slice(0, 1500);
+    const safeMessage = String(message || "").slice(0, 1500);
 
     let prompt = "";
     let expectJson = false;
@@ -47,7 +47,7 @@ exports.handler = async function (event) {
 }
 
 Rules:
-- Cover up to 8 most important points: data collected, sharing, cookies/tracking, children's privacy, retention/deletion, and rights/contact if present.
+- Cover up to 6 most important points: data collected, sharing, cookies/tracking, children's privacy, retention/deletion, and rights/contact if present.
 - Only include quotes copied verbatim from the provided text.
 
 Privacy Policy Text:
@@ -70,7 +70,7 @@ ${safeText}`;
 }
 
 Rules:
-- Cover up to 8 most important points: account suspension/deletion, payments/subscriptions/refunds, prohibited activities, liability limits, updates, and governing law if present.
+- Cover up to 6 most important points: account suspension/deletion, payments/subscriptions/refunds, prohibited activities, liability limits, updates, and governing law if present.
 - Only include quotes copied verbatim from the provided text.
 
 Terms & Conditions Text:
@@ -135,35 +135,53 @@ ${safeMessage}`;
       };
     }
 
-    const apiRes = await fetch(
-     `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody),
-      }
-    );
+    // Active fast models with automatic fallback if one is busy (503) or times out
+    const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
+    let rawText = "";
+    let lastError = "";
 
-    if (!apiRes.ok) {
-      const errText = await apiRes.text();
-      console.error("Gemini API error:", apiRes.status, errText);
+    for (const model of models) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 7500);
+      try {
+        const apiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody),
+            signal: controller.signal,
+          }
+        );
+        clearTimeout(timeout);
+
+        if (!apiRes.ok) {
+          const errText = await apiRes.text();
+          lastError = `${model} (${apiRes.status}): ${errText.slice(0, 160)}`;
+          console.error("Gemini error:", lastError);
+          if ([404, 429, 500, 503, 504].includes(apiRes.status)) {
+            continue;
+          }
+          break;
+        }
+
+        const data = await apiRes.json();
+        rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if (rawText) break;
+      } catch (e) {
+        clearTimeout(timeout);
+        lastError = `${model}: ${e.name === "AbortError" ? "Timeout" : e.message}`;
+        console.error("Gemini fetch exception:", lastError);
+      }
+    }
+
+    if (!rawText) {
       return {
         statusCode: 502,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          reply: `Analysis service error (${apiRes.status}). Check your PRIVACY_API_KEY and Netlify function logs.`,
+          reply: `Service busy or unavailable (${lastError || "no response"}). Please try again.`,
         }),
-      };
-    }
-
-    const data = await apiRes.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-
-    if (!rawText) {
-      return {
-        statusCode: 200,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reply: "No response received from the analysis service." }),
       };
     }
 
@@ -198,7 +216,7 @@ ${safeMessage}`;
     return {
       statusCode: 500,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reply: "Error connecting to analysis service." }),
+      body: JSON.stringify({ reply: `Server error: ${err.message}` }),
     };
   }
 };
