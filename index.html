@@ -30,7 +30,7 @@
       color: var(--text-primary);
     }
     body { margin: 0; background-color: var(--bg-base); color: var(--text-primary); overflow-x: hidden; min-height: 100vh; }
-    h1, h2, h3, .font-display { font-family: "Space Grotesk", "Inter", sans-serif; }
+    h1, h2, h3, .font-display { font-family: "Inter", sans-serif; }
     code, pre, .font-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
 
     /* Ambient Background */
@@ -208,7 +208,9 @@
     .guide-card[data-done="true"] { border-color: rgba(52,211,153,0.55); background: rgba(16,185,129,0.08); }
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner { width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
-    .gradient-text { background: linear-gradient(120deg, #f8fafc 0%, #5eead4 45%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+     .gradient-text {
+  color: #5eead4;
+}
 
     /* Drop zone */
     .drop-zone.drag-over { border-color: #2dd4bf; background: rgba(45, 212, 191, 0.08); }
@@ -308,14 +310,14 @@
             <span>MODULE 01 &bull; PRIVACY HUB</span>
           </div>
 
-          <h1 class="text-4xl lg:text-6xl font-bold leading-[1.12] tracking-tight">
-            <span class="gradient-text">Don't Just Click.</span>
-            <br />
-            <span class="text-slate-100">Know What You Agree To.</span>
-          </h1>
+         <h1 class="text-4xl lg:text-6xl font-bold leading-[1.22] tracking-tight">
+         <span style="color: #3addc5;">Don't Just Click.</span>
+         <br />
+         <span style="color: #34b8ec;">Know What You Agree To.</span>
+         </h1>
 
           <p class="text-base lg:text-lg text-slate-400 max-w-xl leading-relaxed">
-      Check privacy policies and terms &amp; conditions to spot hidden risks, review app permissions before allowing access, and ask your own privacy questions anytime using the AI Privacy Guide below to make safer decisions online.
+            Check privacy policies and terms &amp; conditions to spot hidden risks, review app permissions before allowing access, and ask your own privacy questions anytime using the AI Privacy Guide below to make safer decisions online.
           </p>
 
           <!-- Quick 4-Category Launch Cards -->
