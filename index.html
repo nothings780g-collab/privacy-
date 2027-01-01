@@ -405,7 +405,7 @@
             </div>
             <textarea id="policy-input" rows="4" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/60" placeholder="Paste privacy policy text here..."></textarea>
             <div class="flex items-center justify-between gap-4">
-              <span class="text-xs text-slate-400 font-mono">Characters: <strong id="policy-char-count" class="text-teal-300">0</strong></span>
+              <div class="space-y-1"><span class="text-xs text-slate-400 font-mono">Characters: <strong id="policy-char-count" class="text-teal-300">0</strong> / 15,000</span><p id="policy-limit-warning" class="hidden text-xs font-semibold text-rose-400">Character limit reached! Maximum 15,000 characters allowed (extra text removed).</p></div>
               <button type="button" id="analyze-policy-btn" class="btn-glow px-6 py-2.5 rounded-xl text-white font-bold text-sm">Analyze Policy</button>
             </div>
             <div id="policy-result" class="hidden rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-2"></div>
@@ -449,7 +449,7 @@
             </div>
             <textarea id="terms-input" rows="4" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60" placeholder="Paste Terms &amp; Conditions text here..."></textarea>
             <div class="flex items-center justify-between gap-4">
-              <span class="text-xs text-slate-400 font-mono">Characters: <strong id="terms-char-count" class="text-indigo-300">0</strong></span>
+              <div class="space-y-1"><span class="text-xs text-slate-400 font-mono">Characters: <strong id="terms-char-count" class="text-indigo-300">0</strong> / 15,000</span><p id="terms-limit-warning" class="hidden text-xs font-semibold text-rose-400">Character limit reached! Maximum 15,000 characters allowed (extra text removed).</p></div>
               <button type="button" id="analyze-terms-btn" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">Check Terms</button>
             </div>
             <div id="terms-result" class="hidden rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-2"></div>
@@ -510,7 +510,7 @@
           </div>
 
           <div class="flex items-center justify-between">
-            <a href="#terms-conditions" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">↑ Previous</a>
+             <a href="#terms-conditions" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">↑ Previous</a>
             <a href="#privacy-guide" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/50 text-slate-100 font-bold text-sm transition">
               <span>Next: Privacy Guide</span><span class="text-amber-400 arrow-bounce">↓</span>
             </a>
@@ -542,6 +542,10 @@
             <div class="flex flex-col sm:flex-row gap-3">
               <input id="guide-question-input" type="text" class="flex-1 rounded-xl border border-slate-700 bg-slate-950/75 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" placeholder="Write your question in English (e.g., Should I share my OTP with anyone?)" />
               <button type="button" id="ask-guide-btn" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shrink-0">Send Question</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-slate-400 font-mono">Characters: <strong id="guide-char-count" class="text-amber-300">0</strong> / 500</span>
+              <p id="guide-limit-warning" class="hidden text-xs font-semibold text-rose-400">Character limit reached! Maximum 500 characters allowed (extra text removed).</p>
             </div>
             <div id="guide-result" class="hidden rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-2"></div>
           </div>
@@ -718,10 +722,16 @@
           Hi! I'm <strong class="text-teal-300">ShieldBot</strong>. Switch between our 4 security tools above, or ask me a privacy question in English below.
         </div>
       </div>
-      <form id="robot-chat-form" class="p-3 bg-slate-900 border-t border-slate-800 flex items-center gap-2">
-        <input id="robot-chat-input" type="text" class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Type your question in English..." />
-        <button type="submit" class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition shrink-0">Send</button>
-      </form>
+      <div class="bg-slate-900 border-t border-slate-800 p-3 space-y-1.5">
+        <form id="robot-chat-form" class="flex items-center gap-2">
+          <input id="robot-chat-input" type="text" class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Type your question in English..." />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition shrink-0">Send</button>
+        </form>
+        <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+          <span class="text-slate-400">Chars: <strong id="robot-char-count" class="text-teal-300">0</strong> / 1,000</span>
+          <span id="robot-limit-warning" class="hidden text-rose-400 font-semibold">Limit reached (max 1,000 chars)</span>
+        </div>
+      </div>
     </div>
 
     <div class="flex items-end gap-3">
@@ -993,6 +1003,7 @@
         desc = `Moderate permissions active. Prefer 'Only while using the app' where possible.`;
       }
 
+      
       const circ = 2 * Math.PI * 26;
       const ring = document.getElementById("risk-ring-circle");
       ring.style.strokeDashoffset = circ - (score / 100) * circ;
@@ -1258,9 +1269,26 @@
     // =========================================================
     // 8. POLICY, TERMS, GUIDE & ROBOT HANDLERS
     // =========================================================
+    function enforceCharLimit(inputEl, countEl, warningEl, maxLen) {
+      if (!inputEl) return;
+      inputEl.addEventListener("input", () => {
+        const exceeded = inputEl.value.length > maxLen;
+        if (exceeded) {
+          inputEl.value = inputEl.value.slice(0, maxLen);
+        }
+        if (countEl) countEl.textContent = inputEl.value.length.toLocaleString();
+        if (warningEl) warningEl.classList.toggle("hidden", !exceeded);
+      });
+    }
+
     const policyInput = document.getElementById("policy-input");
-    policyInput.addEventListener("input", () => (document.getElementById("policy-char-count").textContent = policyInput.value.length));
-    document.getElementById("clear-policy-btn").addEventListener("click", () => { policyInput.value = ""; document.getElementById("policy-char-count").textContent = "0"; document.getElementById("policy-result").classList.add("hidden"); });
+    enforceCharLimit(policyInput, document.getElementById("policy-char-count"), document.getElementById("policy-limit-warning"), 15000);
+    document.getElementById("clear-policy-btn").addEventListener("click", () => {
+      policyInput.value = "";
+      document.getElementById("policy-char-count").textContent = "0";
+      document.getElementById("policy-limit-warning").classList.add("hidden");
+      document.getElementById("policy-result").classList.add("hidden");
+    });
     document.getElementById("analyze-policy-btn").addEventListener("click", (e) => {
       const text = policyInput.value.trim();
       if (!text) return showToast("Please paste a privacy policy first"), policyInput.focus();
@@ -1268,14 +1296,23 @@
     });
 
     const termsInput = document.getElementById("terms-input");
-    termsInput.addEventListener("input", () => (document.getElementById("terms-char-count").textContent = termsInput.value.length));
-    document.getElementById("clear-terms-btn").addEventListener("click", () => { termsInput.value = ""; document.getElementById("terms-char-count").textContent = "0"; document.getElementById("terms-result").classList.add("hidden"); });
+    enforceCharLimit(termsInput, document.getElementById("terms-char-count"), document.getElementById("terms-limit-warning"), 15000);
+    document.getElementById("clear-terms-btn").addEventListener("click", () => {
+      termsInput.value = "";
+      document.getElementById("terms-char-count").textContent = "0";
+      document.getElementById("terms-limit-warning").classList.add("hidden");
+      document.getElementById("terms-result").classList.add("hidden");
+    });
     document.getElementById("analyze-terms-btn").addEventListener("click", (e) => {
       const text = termsInput.value.trim();
       if (!text) return showToast("Please paste terms text first"), termsInput.focus();
       sendToAnalyzer({ task: "terms_conditions", text }, document.getElementById("terms-result"), e.currentTarget, "Check Terms");
     });
 
+    const guideInput = document.getElementById("guide-question-input");
+    enforceCharLimit(guideInput, document.getElementById("guide-char-count"), document.getElementById("guide-limit-warning"), 500);
+    const robotChatInput = document.getElementById("robot-chat-input");
+    enforceCharLimit(robotChatInput, document.getElementById("robot-char-count"), document.getElementById("robot-limit-warning"), 1000);
     document.getElementById("ask-guide-btn").addEventListener("click", (e) => {
       const question = document.getElementById("guide-question-input").value.trim();
       if (!question) return showToast("Please write your question in English"), document.getElementById("guide-question-input").focus();
@@ -1300,6 +1337,8 @@
       const msg = input.value.trim();
       if (!msg) return;
       input.value = "";
+      document.getElementById("robot-char-count").textContent = "0";
+      document.getElementById("robot-limit-warning").classList.add("hidden");
       robotMessages.insertAdjacentHTML("beforeend", `<div class="p-2.5 rounded-xl bg-teal-600 text-white ml-6 leading-relaxed">${escapeHtml(msg)}</div>`);
       robotMessages.scrollTop = robotMessages.scrollHeight;
       const res = await sendToAnalyzer({ task: "robot_chat", tool: activeSuite, section: currentSectionId, message: msg }, null, null, "");
