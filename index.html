@@ -403,7 +403,7 @@
               </div>
               <button type="button" id="clear-policy-btn" class="text-xs font-semibold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 self-start">Clear Text</button>
             </div>
-            <textarea id="policy-input" rows="4" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/60" placeholder="Paste privacy policy text here..."></textarea>
+            <textarea id="policy-input" rows="8" class="w-full min-h-[210px] resize-y rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-sm leading-relaxed text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/60" placeholder="Paste privacy policy text here..."></textarea>
             <div class="flex items-center justify-between gap-4">
               <div class="space-y-1"><span class="text-xs text-slate-400 font-mono">Characters: <strong id="policy-char-count" class="text-teal-300">0</strong> / 15,000</span><p id="policy-limit-warning" class="hidden text-xs font-semibold text-rose-400">Character limit reached! Maximum 15,000 characters allowed (extra text removed).</p></div>
               <button type="button" id="analyze-policy-btn" class="btn-glow px-6 py-2.5 rounded-xl text-white font-bold text-sm">Analyze Policy</button>
@@ -447,7 +447,7 @@
               </div>
               <button type="button" id="clear-terms-btn" class="text-xs font-semibold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 self-start">Clear Text</button>
             </div>
-            <textarea id="terms-input" rows="4" class="w-full rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60" placeholder="Paste Terms &amp; Conditions text here..."></textarea>
+            <textarea id="terms-input" rows="8" class="w-full min-h-[210px] resize-y rounded-2xl border border-slate-700 bg-slate-950/70 p-4 text-sm leading-relaxed text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60" placeholder="Paste Terms &amp; Conditions text here..."></textarea>
             <div class="flex items-center justify-between gap-4">
               <div class="space-y-1"><span class="text-xs text-slate-400 font-mono">Characters: <strong id="terms-char-count" class="text-indigo-300">0</strong> / 15,000</span><p id="terms-limit-warning" class="hidden text-xs font-semibold text-rose-400">Character limit reached! Maximum 15,000 characters allowed (extra text removed).</p></div>
               <button type="button" id="analyze-terms-btn" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">Check Terms</button>
@@ -510,7 +510,7 @@
           </div>
 
           <div class="flex items-center justify-between">
-             <a href="#terms-conditions" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">↑ Previous</a>
+            <a href="#terms-conditions" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">↑ Previous</a>
             <a href="#privacy-guide" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/50 text-slate-100 font-bold text-sm transition">
               <span>Next: Privacy Guide</span><span class="text-amber-400 arrow-bounce">↓</span>
             </a>
@@ -539,9 +539,11 @@
               <h3 class="text-lg font-bold text-white">Ask the Privacy Guide</h3>
               <p class="text-xs text-slate-400">Have a question about app safety or privacy? <span class="text-amber-300 font-semibold">Please ask your question in English.</span></p>
             </div>
-            <div class="flex flex-col sm:flex-row gap-3">
-              <input id="guide-question-input" type="text" class="flex-1 rounded-xl border border-slate-700 bg-slate-950/75 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" placeholder="Write your question in English (e.g., Should I share my OTP with anyone?)" />
-              <button type="button" id="ask-guide-btn" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shrink-0">Send Question</button>
+            <div class="space-y-3">
+              <textarea id="guide-question-input" rows="3" class="w-full min-h-[96px] resize-y rounded-xl border border-slate-700 bg-slate-950/75 px-4 py-3 text-sm leading-relaxed text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" placeholder="Write your question in English (press Enter for a new line)..."></textarea>
+              <div class="flex justify-end">
+                <button type="button" id="ask-guide-btn" class="px-7 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shrink-0">Send Question</button>
+              </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs text-slate-400 font-mono">Characters: <strong id="guide-char-count" class="text-amber-300">0</strong> / 500</span>
@@ -928,6 +930,24 @@
         return;
       }
 
+      if (parsed && typeof parsed === "object" && parsed.risk && !Array.isArray(parsed.points)) {
+        const r = String(parsed.risk).toLowerCase();
+        const badgeCls = r === "high"
+          ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
+          : r === "low" || r === "safe"
+          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+          : "bg-amber-500/20 text-amber-300 border-amber-500/40";
+        const bodyText = parsed.answer || parsed.summary || parsed.reply || parsed.message || "";
+        targetEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-bold text-white">${escapeHtml(parsed.heading || "Privacy Guidance")}</span>
+            <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full border ${badgeCls}">${escapeHtml(parsed.risk)} Risk</span>
+          </div>
+          <p class="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">${escapeHtml(bodyText)}</p>
+        `;
+        return;
+      }
+
       const fallback = parsed && typeof parsed === "object"
         ? parsed.summary || parsed.reply || parsed.message || JSON.stringify(parsed, null, 2)
         : String(parsed);
@@ -1003,7 +1023,6 @@
         desc = `Moderate permissions active. Prefer 'Only while using the app' where possible.`;
       }
 
-      
       const circ = 2 * Math.PI * 26;
       const ring = document.getElementById("risk-ring-circle");
       ring.style.strokeDashoffset = circ - (score / 100) * circ;
