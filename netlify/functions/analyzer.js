@@ -22,7 +22,7 @@ exports.handler = async function (event) {
     const body = JSON.parse(event.body || "{}");
     const { task, text, question, message, section, tool } = body;
 
-    // Limit huge text so Netlify free-tier does not time out
+    // Safe limits (frontend enforces 15,000 / 500 / 1,000)
     const safeText = String(text || "").slice(0, 18000);
     const safeQuestion = String(question || "").slice(0, 1500);
     const safeMessage = String(message || "").slice(0, 1500);
@@ -49,6 +49,7 @@ exports.handler = async function (event) {
 Rules:
 - Cover up to 6 most important points: data collected, sharing, cookies/tracking, children's privacy, retention/deletion, and rights/contact if present.
 - Only include quotes copied verbatim from the provided text.
+- Never mention APIs, models, servers, or internal technical details.
 
 Privacy Policy Text:
 ${safeText}`;
@@ -72,13 +73,24 @@ ${safeText}`;
 Rules:
 - Cover up to 6 most important points: account suspension/deletion, payments/subscriptions/refunds, prohibited activities, liability limits, updates, and governing law if present.
 - Only include quotes copied verbatim from the provided text.
+- Never mention APIs, models, servers, or internal technical details.
 
 Terms & Conditions Text:
 ${safeText}`;
         break;
 
       case "privacy_guide_query":
-        prompt = `You are a helpful digital privacy guide. Answer the user's question clearly in simple, everyday English. Keep your answer concise and practical.
+        expectJson = true;
+        prompt = `You are a helpful digital privacy guide. Answer the user's question in simple, everyday English and return ONLY valid JSON in this exact structure (no markdown fences, no extra text):
+{
+  "heading": "Short clear heading summarizing the question",
+  "risk": "high | medium | low | safe",
+  "answer": "Clear, concise, practical answer in plain English."
+}
+
+Rules:
+- Be forgiving of spelling and grammar mistakes in the user's question.
+- Never mention APIs, external services, AI models, backend code, or internal technical details.
 
 User question:
 ${safeQuestion}`;
@@ -87,21 +99,27 @@ ${safeQuestion}`;
       case "robot_chat":
         prompt = `You are ShieldBot, the friendly assistant for the PrivacyShield website.
 
-Website Navigation Map:
+Exact Website Navigation Map:
 - Top bar has 4 main tabs:
-  1. Privacy Hub (contains 4 sub-tabs underneath: Privacy Policies, Terms & Conditions, App Permission Checker, Privacy Guide)
-  2. APK Scanner (dedicated Mod APK / file risk checker)
-  3. Password Checker (built-in password strength checker and strong password generator)
-  4. Phishing Checker (dedicated suspicious URL and fake link checker)
+  1. Privacy Hub — contains 4 sub-tabs right underneath it:
+     - 1. Privacy Policies (includes the "Privacy Policy Analyzer" box where users paste a policy)
+     - 2. Terms & Conditions (includes the "Terms & Conditions Checker" box)
+     - 3. App Permission Checker (check risky app permissions such as Accessibility, SMS, OTP)
+     - 4. Privacy Guide (4 basic tips + Q&A box)
+  2. APK Scanner (check suspicious or Mod APK files)
+  3. Password Checker (test password strength and generate strong passwords)
+  4. Phishing Checker (check suspicious URLs and fake links)
 
 User's current location:
 - Main tab: ${tool || "privacy-hub"}
 - Section: ${section || "privacy-policies"}
 
-Instructions:
-- Answer concisely in plain English.
-- If the user asks how to reach or use any feature, give exact click steps using the exact tab and section names above.
-- Note that App Permission Checker and Password Checker work instantly without external APIs, while APK Scanner and Phishing Checker are connected separately.
+Strict Rules:
+- Always be forgiving of spelling mistakes, typos, and imperfect grammar in any language (for example, "privacy analyze", "privcy anlyzer", or "policy check" ALL mean: Privacy Hub -> 1. Privacy Policies -> Privacy Policy Analyzer, NOT App Permission Checker).
+- Give direct, exact click steps using the exact tab and section names above.
+- Match the user's language: if they write in English, reply in simple English; if they write in Roman Urdu, reply in Roman Urdu; if they write in Urdu script, reply in Urdu (Nastaliq). Never reply in Hindi (Devanagari).
+- STRICT SCOPE: Only answer questions about the PrivacyShield website, digital privacy, Terms & Conditions, app permissions, password safety, APKs, or phishing. If the user asks about anything unrelated (such as weather, sports, news, jokes, recipes, or general topics), politely reply ONLY: "I can only help with the PrivacyShield website and digital privacy topics. I don't have permission to answer unrelated questions." (translated to match their language if they wrote in Urdu/Roman Urdu).
+- STRICT CONFIDENTIALITY: NEVER mention APIs, external APIs, built-in vs. external, LLMs, Gemini, Netlify, backend servers, or how any feature works internally — even if the user directly asks. If asked about backend/API/technology, politely state that internal technical details cannot be shared and offer to help them use the website instead.
 
 User message:
 ${safeMessage}`;
@@ -113,7 +131,7 @@ ${safeMessage}`;
           statusCode: 200,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            reply: "This tool is connected separately with its own dedicated service.",
+            reply: "This tool is not active right now. Please try again later.",
           }),
         };
 
@@ -121,7 +139,7 @@ ${safeMessage}`;
         return {
           statusCode: 400,
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ reply: "Unknown task requested." }),
+          body: JSON.stringify({ reply: "Unknown request." }),
         };
     }
 
@@ -180,7 +198,7 @@ ${safeMessage}`;
         statusCode: 502,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          reply: `Service busy or unavailable (${lastError || "no response"}). Please try again.`,
+          reply: "Service is busy right now. Please try again in a moment.",
         }),
       };
     }
@@ -216,7 +234,7 @@ ${safeMessage}`;
     return {
       statusCode: 500,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reply: `Server error: ${err.message}` }),
+      body: JSON.stringify({ reply: "Unable to process request right now." }),
     };
   }
 };
