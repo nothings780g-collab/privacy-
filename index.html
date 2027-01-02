@@ -1730,17 +1730,56 @@
             break;
           }
         }
+       // Quick local strength check on the entered password
+        const hasUpper = /[A-Z]/.test(pw);
+        const hasLower = /[a-z]/.test(pw);
+        const hasDigit = /[0-9]/.test(pw);
+        const hasSym = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(pw);
+        const classes = [hasUpper, hasLower, hasDigit, hasSym].filter(Boolean).length;
+
+        let strengthLabel = "Weak";
+        let strengthCls = "text-rose-300";
+        let strengthNote = "Add uppercase, lowercase, numbers, symbols, and at least 12 characters.";
+
+        if (/^[0-9]+$/.test(pw)) {
+          strengthLabel = "Weak (Numbers Only)";
+          strengthNote = "Even if not leaked, numbers-only passwords are easy to guess.";
+        } else if (/^[A-Za-z\s]+$/.test(pw)) {
+          strengthLabel = "Weak (Letters Only)";
+          strengthNote = "Add numbers and symbols to make it harder to guess.";
+        } else if (pw.length >= 14 && classes >= 4) {
+          strengthLabel = "Very Strong";
+          strengthCls = "text-emerald-300";
+          strengthNote = "Strong mix of length, letters, numbers, and symbols.";
+        } else if (pw.length >= 12 && classes >= 3) {
+          strengthLabel = "Strong";
+          strengthCls = "text-emerald-300";
+          strengthNote = "Good strength and hard to guess.";
+        } else if (pw.length >= 8 && classes >= 2) {
+          strengthLabel = "Moderate";
+          strengthCls = "text-amber-300";
+          strengthNote = "Decent, but making it 12+ characters with symbols is safer.";
+        }
+
+        const isStrong = strengthLabel === "Strong" || strengthLabel === "Very Strong";
+
         if (foundCount > 0) {
-          box.className = "rounded-2xl border border-rose-500/45 bg-rose-500/10 p-5 space-y-1.5";
+          box.className = "rounded-2xl border border-rose-500/45 bg-rose-500/10 p-5 space-y-2";
           box.innerHTML = `
             <div class="font-bold text-rose-300 text-sm">EXPOSED IN DATA BREACHES</div>
-            <p class="text-xs text-rose-100/90 leading-relaxed">This password has appeared <strong>${foundCount.toLocaleString()}</strong> times in known data leaks. Stop using it right away and create a unique password above.</p>
+            <p class="text-xs text-rose-100/90 leading-relaxed">This password has appeared <strong>${foundCount.toLocaleString()}</strong> times in known data leaks. Stop using it everywhere, change it right away, and turn on 2FA.</p>
+            <div class="text-xs text-slate-200 pt-1">Strength: <strong class="${strengthCls}">${strengthLabel}</strong></div>
+            <p class="text-[11px] text-slate-400">Checked privately in your browser — your actual password was never sent.</p>
           `;
         } else {
-          box.className = "rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 space-y-1.5";
+          box.className = isStrong
+            ? "rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 space-y-2"
+            : "rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 space-y-2";
           box.innerHTML = `
-            <div class="font-bold text-emerald-300 text-sm">Not Found in Known Breaches</div>
-            <p class="text-xs text-slate-200 leading-relaxed">Good news — this password was not found in our leak records. Still make sure it scores Strong in the checker above.</p>
+            <div class="font-bold ${isStrong ? "text-emerald-300" : "text-amber-300"} text-sm">${isStrong ? "Not Found in Known Breaches & Strong" : "Not Leaked, But Weak"}</div>
+            <p class="text-xs text-slate-200 leading-relaxed">${strengthNote}</p>
+            <div class="text-xs text-slate-200 pt-1">Strength: <strong class="${strengthCls}">${strengthLabel}</strong></div>
+            <p class="text-[11px] text-slate-400">Checked privately in your browser — your actual password was never sent.</p>
           `;
         }
       } catch (_) {
