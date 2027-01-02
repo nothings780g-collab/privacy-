@@ -4,18 +4,123 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    const body =
+      typeof req.body === "string"
+        ? JSON.parse(req.body || "{}")
+        : req.body || {};
+    const { task, text, question, message, section, tool, email } = body;
+
+    // ---------------------------------------------------------
+    // Email Breach Check (XposedOrNot free keyless + optional Enzoic)
+    // Does NOT require Gemini API key!
+    // ---------------------------------------------------------
+    if (task === "email_breach_check") {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if (!emailRegex.test(cleanEmail) || cleanEmail.length > 254) {
+        return res.status(400).json({ reply: "Please enter a valid email address." });
+      }
+
+      const breachSet = new Set();
+      let sourcesChecked = 0;
+
+      // 1. XposedOrNot Community API (free, keyless)
+      try {
+        const xonController = new AbortController();
+        const xonTimeout = setTimeout(() => xonController.abort(), 9000);
+        const xonRes = await fetch(
+          `https://api.xposedornot.com/v1/check-email/${encodeURIComponent(cleanEmail)}`,
+          {
+            method: "GET",
+            headers: { Accept: "application/json" },
+            signal: xonController.signal,
+          }
+        );
+        clearTimeout(xonTimeout);
+
+        if (xonRes.ok) {
+          sourcesChecked += 1;
+          const xonData = await xonRes.json();
+          if (Array.isArray(xonData?.breaches) && Array.isArray(xonData.breaches[0])) {
+            xonData.breaches[0].forEach((b) => {
+              if (b) breachSet.add(String(b).trim());
+            });
+          } else if (Array.isArray(xonData?.breaches)) {
+            xonData.breaches.forEach((b) => {
+              if (typeof b === "string" && b.trim()) breachSet.add(b.trim());
+            });
+          }
+        } else if (xonRes.status === 404) {
+          // 404 from XposedOrNot means "no breaches found"
+          sourcesChecked += 1;
+        }
+      } catch (e) {
+        console.error("XposedOrNot error:", e.name === "AbortError" ? "Timeout" : e.message);
+      }
+
+      // 2. Optional Enzoic API (runs automatically if ENZOIC_API_KEY + ENZOIC_API_SECRET are set in Vercel)
+      const enzoicKey = process.env.ENZOIC_API_KEY;
+      const enzoicSecret = process.env.ENZOIC_API_SECRET;
+      if (enzoicKey && enzoicSecret) {
+        try {
+          const authHeader =
+            "Basic " + Buffer.from(`${enzoicKey}:${enzoicSecret}`).toString("base64");
+          const enzController = new AbortController();
+          const enzTimeout = setTimeout(() => enzController.abort(), 9000);
+          const enzRes = await fetch(
+            `https://api.enzoic.com/v1/exposures-for-user?username=${encodeURIComponent(cleanEmail)}`,
+            {
+              method: "GET",
+              headers: {
+                Authorization: authHeader,
+                Accept: "application/json",
+              },
+              signal: enzController.signal,
+            }
+          );
+          clearTimeout(enzTimeout);
+
+          if (enzRes.ok) {
+            sourcesChecked += 1;
+            const enzData = await enzRes.json();
+            const exposures = Array.isArray(enzData?.exposures) ? enzData.exposures : [];
+            exposures.forEach((item) => {
+              const title = item?.title || item?.name || "";
+              if (title) breachSet.add(String(title).trim());
+            });
+          } else if (enzRes.status === 404) {
+            sourcesChecked += 1;
+          }
+        } catch (e) {
+          console.error("Enzoic error:", e.name === "AbortError" ? "Timeout" : e.message);
+        }
+      }
+
+      if (sourcesChecked === 0) {
+        return res.status(502).json({
+          reply: "Breach check service is temporarily unavailable. Please try again shortly.",
+        });
+      }
+
+      const breaches = Array.from(breachSet);
+      return res.status(200).json({
+        email: cleanEmail,
+        breached: breaches.length > 0,
+        count: breaches.length,
+        breaches,
+        sourcesChecked,
+      });
+    }
+
+    // ---------------------------------------------------------
+    // Gemini-backed tasks
+    // ---------------------------------------------------------
     const apiKey = process.env.PRIVACY_API_KEY || process.env.API_KEY;
     if (!apiKey) {
       return res.status(500).json({
         reply: "PRIVACY_API_KEY is missing in Vercel Environment Variables.",
       });
     }
-
-    const body =
-      typeof req.body === "string"
-        ? JSON.parse(req.body || "{}")
-        : req.body || {};
-    const { task, text, question, message, section, tool } = body;
 
     // Safe limits (frontend enforces 15,000 / 500 / 1,000)
     const safeText = String(text || "").slice(0, 18000);
@@ -74,7 +179,7 @@ Terms & Conditions Text:
 ${safeText}`;
         break;
 
-     case "privacy_guide_query":
+      case "privacy_guide_query":
         expectJson = true;
         prompt = `You are a helpful digital privacy guide. Answer the user's question in the EXACT same language the user wrote in:
 - If the user writes in English -> reply in simple English.
@@ -109,7 +214,7 @@ Exact Website Navigation Map:
      - 3. App Permission Checker (check risky app permissions such as Accessibility, SMS, OTP)
      - 4. Privacy Guide (4 basic tips + Q&A box)
   2. APK Scanner (check suspicious or Mod APK files)
-  3. Password Checker (test password strength and generate strong passwords)
+  3. Password & Breach (test password strength, get stronger password suggestions, check if a password was exposed in breaches, and check if an email appeared in data breaches)
   4. Phishing Checker (check suspicious URLs and fake links)
 
 User's current location:
@@ -120,8 +225,8 @@ Strict Rules:
 - Always be forgiving of spelling mistakes, typos, and imperfect grammar in any language (for example, "privacy analyze", "privcy anlyzer", or "policy check" ALL mean: Privacy Hub -> 1. Privacy Policies -> Privacy Policy Analyzer, NOT App Permission Checker).
 - Give direct, exact click steps using the exact tab and section names above.
 - Match the user's language: if they write in English, reply in simple English; if they write in Roman Urdu, reply in Roman Urdu; if they write in Urdu script, reply in Urdu (Nastaliq). Never reply in Hindi (Devanagari).
-- STRICT SCOPE: Only answer questions about the PrivacyShield website, digital privacy, Terms & Conditions, app permissions, password safety, APKs, or phishing. If the user asks about anything unrelated (such as weather, sports, news, jokes, recipes, or general topics), politely reply ONLY: "I can only help with the PrivacyShield website and digital privacy topics. I don't have permission to answer unrelated questions." (translated to match their language if they wrote in Urdu/Roman Urdu).
-- STRICT CONFIDENTIALITY: NEVER mention APIs, external APIs, built-in vs. external, LLMs, Gemini, Vercel, Netlify, backend servers, or how any feature works internally — even if the user directly asks. If asked about backend/API/technology, politely state that internal technical details cannot be shared and offer to help them use the website instead.
+- STRICT SCOPE: Only answer questions about the PrivacyShield website, digital privacy, Terms & Conditions, app permissions, password/email breach safety, APKs, or phishing. If the user asks about anything unrelated (such as weather, sports, news, jokes, recipes, or general topics), politely reply ONLY: "I can only help with the PrivacyShield website and digital privacy topics. I don't have permission to answer unrelated questions." (translated to match their language if they wrote in Urdu/Roman Urdu).
+- STRICT CONFIDENTIALITY: NEVER mention APIs, external APIs, built-in vs. external, LLMs, Gemini, Vercel, Netlify, XposedOrNot, Enzoic, Have I Been Pwned, backend servers, or how any feature works internally — even if the user directly asks. If asked about backend/API/technology, politely state that internal technical details cannot be shared and offer to help them use the website instead.
 
 User message:
 ${safeMessage}`;
