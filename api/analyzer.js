@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
     // Email Breach Check (XposedOrNot free keyless + optional Enzoic)
     // Does NOT require Gemini API key!
     // ---------------------------------------------------------
-    if (task === "email_breach_check") {
+   if (task === "email_breach_check") {
       const cleanEmail = String(email || "").trim().toLowerCase();
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
       if (!emailRegex.test(cleanEmail) || cleanEmail.length > 254) {
@@ -22,6 +22,8 @@ module.exports = async function handler(req, res) {
       }
 
       const breachSet = new Set();
+      const source1 = { name: "Source 1", checked: false, count: 0 };
+      const source2 = { name: "Source 2", checked: false, count: 0 };
       let sourcesChecked = 0;
 
       // 1. XposedOrNot Community API (free, keyless)
@@ -30,35 +32,32 @@ module.exports = async function handler(req, res) {
         const xonTimeout = setTimeout(() => xonController.abort(), 9000);
         const xonRes = await fetch(
           `https://api.xposedornot.com/v1/check-email/${encodeURIComponent(cleanEmail)}`,
-          {
-            method: "GET",
-            headers: { Accept: "application/json" },
-            signal: xonController.signal,
-          }
+          { method: "GET", headers: { Accept: "application/json" }, signal: xonController.signal }
         );
         clearTimeout(xonTimeout);
 
         if (xonRes.ok) {
+          source1.checked = true;
           sourcesChecked += 1;
           const xonData = await xonRes.json();
-          if (Array.isArray(xonData?.breaches) && Array.isArray(xonData.breaches[0])) {
-            xonData.breaches[0].forEach((b) => {
-              if (b) breachSet.add(String(b).trim());
-            });
-          } else if (Array.isArray(xonData?.breaches)) {
-            xonData.breaches.forEach((b) => {
-              if (typeof b === "string" && b.trim()) breachSet.add(b.trim());
-            });
-          }
+          const list = Array.isArray(xonData?.breaches) && Array.isArray(xonData.breaches[0])
+            ? xonData.breaches[0]
+            : Array.isArray(xonData?.breaches) ? xonData.breaches : [];
+          list.forEach((b) => {
+            if (typeof b === "string" && b.trim()) {
+              breachSet.add(b.trim());
+              source1.count += 1;
+            }
+          });
         } else if (xonRes.status === 404) {
-          // 404 from XposedOrNot means "no breaches found"
+          source1.checked = true;
           sourcesChecked += 1;
         }
       } catch (e) {
-        console.error("XposedOrNot error:", e.name === "AbortError" ? "Timeout" : e.message);
+        console.error("Source 1 error:", e.name === "AbortError" ? "Timeout" : e.message);
       }
 
-      // 2. Optional Enzoic API (runs automatically if ENZOIC_API_KEY + ENZOIC_API_SECRET are set in Vercel)
+      // 2. Enzoic API (runs if ENZOIC_API_KEY + ENZOIC_API_SECRET are set in Vercel)
       const enzoicKey = process.env.ENZOIC_API_KEY;
       const enzoicSecret = process.env.ENZOIC_API_SECRET;
       if (enzoicKey && enzoicSecret) {
@@ -71,28 +70,28 @@ module.exports = async function handler(req, res) {
             `https://api.enzoic.com/v1/exposures-for-user?username=${encodeURIComponent(cleanEmail)}`,
             {
               method: "GET",
-              headers: {
-                Authorization: authHeader,
-                Accept: "application/json",
-              },
+              headers: { Authorization: authHeader, Accept: "application/json" },
               signal: enzController.signal,
             }
           );
           clearTimeout(enzTimeout);
 
           if (enzRes.ok) {
+            source2.checked = true;
             sourcesChecked += 1;
             const enzData = await enzRes.json();
             const exposures = Array.isArray(enzData?.exposures) ? enzData.exposures : [];
+            source2.count = Number(enzData?.count || exposures.length || 0);
             exposures.forEach((item) => {
-              const title = item?.title || item?.name || "";
+              const title = typeof item === "object" ? (item?.title || item?.name || "") : "";
               if (title) breachSet.add(String(title).trim());
             });
           } else if (enzRes.status === 404) {
+            source2.checked = true;
             sourcesChecked += 1;
           }
         } catch (e) {
-          console.error("Enzoic error:", e.name === "AbortError" ? "Timeout" : e.message);
+          console.error("Source 2 error:", e.name === "AbortError" ? "Timeout" : e.message);
         }
       }
 
@@ -103,12 +102,14 @@ module.exports = async function handler(req, res) {
       }
 
       const breaches = Array.from(breachSet);
+      const totalCount = Math.max(breaches.length, source1.count, source2.count);
       return res.status(200).json({
         email: cleanEmail,
-        breached: breaches.length > 0,
-        count: breaches.length,
+        breached: totalCount > 0,
+        count: totalCount,
         breaches,
         sourcesChecked,
+        sources: [source1, source2].filter((s) => s.checked),
       });
     }
 
