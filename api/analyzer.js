@@ -66,8 +66,8 @@ module.exports = async function handler(req, res) {
             "Basic " + Buffer.from(`${enzoicKey}:${enzoicSecret}`).toString("base64");
           const enzController = new AbortController();
           const enzTimeout = setTimeout(() => enzController.abort(), 9000);
-          const enzRes = await fetch(
-            `https://api.enzoic.com/v1/exposures-for-user?username=${encodeURIComponent(cleanEmail)}`,
+         const enzRes = await fetch(
+            `https://api.enzoic.com/v1/exposures-for-usernames?usernames=${encodeURIComponent(cleanEmail)}&includeExposureDetails=1`,
             {
               method: "GET",
               headers: { Authorization: authHeader, Accept: "application/json" },
@@ -80,8 +80,9 @@ module.exports = async function handler(req, res) {
             source2.checked = true;
             sourcesChecked += 1;
             const enzData = await enzRes.json();
-            const exposures = Array.isArray(enzData?.exposures) ? enzData.exposures : [];
-            source2.count = Number(enzData?.count || exposures.length || 0);
+            const entry = Array.isArray(enzData) ? enzData[0] : enzData;
+            const exposures = Array.isArray(entry?.exposures) ? entry.exposures : [];
+            source2.count = Number(entry?.count ?? exposures.length ?? 0);
             exposures.forEach((item) => {
               const title = typeof item === "object" ? (item?.title || item?.name || "") : "";
               if (title) breachSet.add(String(title).trim());
@@ -89,6 +90,8 @@ module.exports = async function handler(req, res) {
           } else if (enzRes.status === 404) {
             source2.checked = true;
             sourcesChecked += 1;
+          } else {
+            console.error("Source 2 HTTP:", enzRes.status);
           }
         } catch (e) {
           console.error("Source 2 error:", e.name === "AbortError" ? "Timeout" : e.message);
