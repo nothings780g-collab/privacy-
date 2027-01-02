@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
     // Email Breach Check (XposedOrNot free keyless + optional Enzoic)
     // Does NOT require Gemini API key!
     // ---------------------------------------------------------
-   if (task === "email_breach_check") {
+    if (task === "email_breach_check") {
       const cleanEmail = String(email || "").trim().toLowerCase();
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
       if (!emailRegex.test(cleanEmail) || cleanEmail.length > 254) {
@@ -22,8 +22,10 @@ module.exports = async function handler(req, res) {
       }
 
       const breachSet = new Set();
-      const source1 = { name: "Source 1", checked: false, count: 0 };
-      const source2 = { name: "Source 2", checked: false, count: 0 };
+      const s1Set = new Set();
+      const s2Set = new Set();
+      const source1 = { name: "Source 1", checked: false, count: 0, breaches: [] };
+      const source2 = { name: "Source 2", checked: false, count: 0, breaches: [] };
       let sourcesChecked = 0;
 
       // 1. XposedOrNot Community API (free, keyless)
@@ -45,10 +47,13 @@ module.exports = async function handler(req, res) {
             : Array.isArray(xonData?.breaches) ? xonData.breaches : [];
           list.forEach((b) => {
             if (typeof b === "string" && b.trim()) {
-              breachSet.add(b.trim());
-              source1.count += 1;
+              const name = b.trim();
+              s1Set.add(name);
+              breachSet.add(name);
             }
           });
+          source1.breaches = Array.from(s1Set);
+          source1.count = source1.breaches.length;
         } else if (xonRes.status === 404) {
           source1.checked = true;
           sourcesChecked += 1;
@@ -66,7 +71,7 @@ module.exports = async function handler(req, res) {
             "Basic " + Buffer.from(`${enzoicKey}:${enzoicSecret}`).toString("base64");
           const enzController = new AbortController();
           const enzTimeout = setTimeout(() => enzController.abort(), 9000);
-         const enzRes = await fetch(
+          const enzRes = await fetch(
             `https://api.enzoic.com/v1/exposures-for-usernames?usernames=${encodeURIComponent(cleanEmail)}&includeExposureDetails=1`,
             {
               method: "GET",
@@ -82,11 +87,16 @@ module.exports = async function handler(req, res) {
             const enzData = await enzRes.json();
             const entry = Array.isArray(enzData) ? enzData[0] : enzData;
             const exposures = Array.isArray(entry?.exposures) ? entry.exposures : [];
-            source2.count = Number(entry?.count ?? exposures.length ?? 0);
             exposures.forEach((item) => {
               const title = typeof item === "object" ? (item?.title || item?.name || "") : "";
-              if (title) breachSet.add(String(title).trim());
+              if (title) {
+                const name = String(title).trim();
+                s2Set.add(name);
+                breachSet.add(name);
+              }
             });
+            source2.breaches = Array.from(s2Set);
+            source2.count = Number(entry?.count ?? exposures.length ?? source2.breaches.length);
           } else if (enzRes.status === 404) {
             source2.checked = true;
             sourcesChecked += 1;
