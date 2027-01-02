@@ -208,9 +208,7 @@
     .guide-card[data-done="true"] { border-color: rgba(52,211,153,0.55); background: rgba(16,185,129,0.08); }
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner { width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
-     .gradient-text {
-  color: #5eead4;
-}
+    .gradient-text { color: #5eead4; }
 
     /* Drop zone */
     .drop-zone.drag-over { border-color: #2dd4bf; background: rgba(45, 212, 191, 0.08); }
@@ -257,7 +255,7 @@
           <span>📦</span><span>APK Scanner</span>
         </button>
         <button type="button" data-suite-tab="password-checker" class="suite-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center gap-2">
-          <span>🔑</span><span>Password Checker</span>
+          <span>🔑</span><span>Password &amp; Breach</span>
         </button>
         <button type="button" data-suite-tab="link-checker" class="suite-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center gap-2">
           <span>🎣</span><span>Phishing Checker</span>
@@ -275,7 +273,7 @@
     <div class="md:hidden flex items-center gap-2 overflow-x-auto px-4 pb-3 border-t border-slate-800/80 pt-2">
       <button type="button" data-suite-tab="privacy-hub" class="suite-tab active px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">🛡️ Privacy Hub</button>
       <button type="button" data-suite-tab="apk-scanner" class="suite-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">📦 APK Scanner</button>
-      <button type="button" data-suite-tab="password-checker" class="suite-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">🔑 Passwords</button>
+      <button type="button" data-suite-tab="password-checker" class="suite-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">🔑 Pass &amp; Breach</button>
       <button type="button" data-suite-tab="link-checker" class="suite-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">🎣 Phishing Checker</button>
     </div>
 
@@ -310,11 +308,11 @@
             <span>MODULE 01 &bull; PRIVACY HUB</span>
           </div>
 
-         <h1 class="text-4xl lg:text-6xl font-bold leading-[1.22] tracking-tight">
-         <span style="color: #3addc5;">Don't Just Click.</span>
-         <br />
-         <span style="color: #34b8ec;">Know What You Agree To.</span>
-         </h1>
+          <h1 class="text-4xl lg:text-6xl font-bold leading-[1.22] tracking-tight pb-1">
+            <span style="color: #3addc5;">Don't Just Click.</span>
+            <br />
+            <span style="color: #34b8ec;">Know What You Agree To.</span>
+          </h1>
 
           <p class="text-base lg:text-lg text-slate-400 max-w-xl leading-relaxed">
             Check privacy policies and terms &amp; conditions to spot hidden risks, review app permissions before allowing access, and ask your own privacy questions anytime using the AI Privacy Guide below to make safer decisions online.
@@ -542,14 +540,14 @@
               <p class="text-xs text-slate-400">Have a question about app safety or privacy? <span class="text-amber-300 font-semibold">Ask your question.</span></p>
             </div>
             <div class="space-y-3">
-              <textarea id="guide-question-input" rows="3" class="w-full min-h-[96px] resize-y rounded-xl border border-slate-700 bg-slate-950/75 px-4 py-3 text-sm leading-relaxed text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" placeholder="Write your question here."></textarea>
+              <textarea id="guide-question-input" rows="3" class="w-full min-h-[96px] resize-y rounded-xl border border-slate-700 bg-slate-950/75 px-4 py-3 text-sm leading-relaxed text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" placeholder="Write your question here..."></textarea>
               <div class="flex justify-end">
                 <button type="button" id="ask-guide-btn" class="px-7 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shrink-0">Send Question</button>
               </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs text-slate-400 font-mono">Characters: <strong id="guide-char-count" class="text-amber-300">0</strong> / 500</span>
-              <p id="guide-limit-warning" class="hidden text-xs font-semibold text-rose-400">Character limit reached! Maximum 700 characters allowed (extra text removed).</p>
+              <p id="guide-limit-warning" class="hidden text-xs font-semibold text-rose-400">Character limit reached! Maximum 500 characters allowed (extra text removed).</p>
             </div>
             <div id="guide-result" class="hidden rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-2"></div>
           </div>
@@ -617,49 +615,229 @@
     </div>
 
     <!-- =========================================================== -->
-    <!-- TOOL 3: BUILT-IN PASSWORD STRENGTH CHECKER & GENERATOR      -->
+    <!-- TOOL 3: PASSWORD & BREACH CHECKER (PRIVACY-HUB STYLE)       -->
     <!-- =========================================================== -->
     <div id="view-password-checker" class="suite-view">
-      <div class="max-w-5xl mx-auto px-6 py-16 space-y-10">
-        <div class="text-center space-y-3">
-          <span class="inline-flex items-center gap-2 text-xs font-bold text-indigo-300 bg-indigo-500/10 border border-indigo-400/30 px-3.5 py-1 rounded-full">
-            MODULE 03 &bull; PASSWORD SECURITY
-          </span>
-          <h1 class="text-4xl lg:text-5xl font-bold"><span class="gradient-text">Password Strength Checker</span></h1>
-          <p class="text-slate-400 max-w-2xl mx-auto text-sm lg:text-base">
-            Test how strong your password is right inside your browser — nothing you type here is stored or sent anywhere.
+      <!-- Hero matching Privacy Hub style -->
+      <div class="max-w-7xl mx-auto px-6 pt-12 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/10 text-indigo-300 text-xs font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+            <span>MODULE 03 &bull; PASSWORD &amp; BREACH CHECKER</span>
+          </div>
+
+          <h1 class="text-4xl lg:text-6xl font-bold leading-[1.22] tracking-tight pb-1">
+            <span style="color: #3addc5;">Strong Passwords.</span>
+            <br />
+            <span style="color: #34b8ec;">Zero Leaked Accounts.</span>
+          </h1>
+
+          <p class="text-base lg:text-lg text-slate-400 max-w-xl leading-relaxed">
+            Test password strength with instant upgrade ideas tailored to your input, check if a password has appeared in known data leaks, and scan your email address for past website breaches.
           </p>
+
+          <!-- 3 Quick-Jump Category Cards -->
+          <div class="grid grid-cols-3 gap-3 pt-1 max-w-lg">
+            <a href="#pw-section-strength" class="glass-card hover-lift p-3.5 text-center space-y-1">
+              <div class="text-xl">🔑</div>
+              <div class="text-xs font-bold text-white">Strength</div>
+            </a>
+            <a href="#pw-section-leak" class="glass-card hover-lift p-3.5 text-center space-y-1">
+              <div class="text-xl">🛡️</div>
+              <div class="text-xs font-bold text-white">Leak Check</div>
+            </a>
+            <a href="#pw-section-email" class="glass-card hover-lift p-3.5 text-center space-y-1">
+              <div class="text-xl">📧</div>
+              <div class="text-xs font-bold text-white">Email Breach</div>
+            </a>
+          </div>
         </div>
 
-        <div class="glass-card p-8 space-y-7 border-indigo-500/20">
-          <!-- Input with Show/Hide & Copy -->
-          <div class="space-y-2.5">
-            <label for="pw-input" class="block text-sm font-bold text-slate-200">Enter a Password to Test</label>
-            <div class="flex flex-col sm:flex-row gap-3">
-              <div class="relative flex-1">
-                <input id="pw-input" type="password" autocomplete="off" class="w-full rounded-xl border border-slate-700 bg-slate-950/85 px-4 py-3.5 pr-20 text-base font-mono text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60" placeholder="Type a password to inspect..." />
-                <button type="button" id="pw-toggle-vis" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-teal-300 hover:text-teal-200 px-2 py-1">Show</button>
-              </div>
-              <button type="button" id="pw-copy-btn" class="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold transition shrink-0">Copy</button>
-              <button type="button" id="pw-gen-btn" class="btn-glow px-6 py-3.5 rounded-xl text-white text-sm font-bold shrink-0">Generate Strong</button>
-            </div>
+        <!-- Animated Lock Cyber Shield -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="relative w-72 h-72 sm:w-88 sm:h-88 flex items-center justify-center float-soft">
+            <svg viewBox="0 0 320 320" class="w-full h-full drop-shadow-[0_0_45px_rgba(99,102,241,0.28)]">
+              <defs>
+                <linearGradient id="pwShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3addc5" />
+                  <stop offset="55%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#34b8ec" />
+                </linearGradient>
+                <radialGradient id="pwCoreGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#6366f1" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#6366f1" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="160" cy="160" r="130" fill="url(#pwCoreGlow)" />
+              <circle cx="160" cy="160" r="96" fill="none" stroke="#6366f1" stroke-width="1.5" opacity="0.5" class="shield-pulse-ring" />
+              <circle cx="160" cy="160" r="128" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1.5" stroke-dasharray="8 10" class="radar-spin" />
+              <circle cx="160" cy="160" r="106" fill="none" stroke="url(#pwShieldGrad)" stroke-width="2.5" stroke-dasharray="65 45 20 50" stroke-linecap="round" class="radar-spin-rev" />
+              <g class="radar-spin">
+                <circle cx="160" cy="32" r="5" fill="#3addc5" />
+                <circle cx="288" cy="160" r="4" fill="#818cf8" />
+                <circle cx="160" cy="288" r="4.5" fill="#34b8ec" />
+              </g>
+              <!-- Padlock inside -->
+              <path d="M132 146 V128 C132 112 144 100 160 100 C176 100 188 112 188 128 V146" fill="none" stroke="url(#pwShieldGrad)" stroke-width="8" stroke-linecap="round" />
+              <rect x="116" y="144" width="88" height="72" rx="18" fill="rgba(15,23,42,0.9)" stroke="url(#pwShieldGrad)" stroke-width="3.5" />
+              <circle cx="160" cy="175" r="9" fill="#3addc5" />
+              <rect x="156" y="180" width="8" height="17" rx="4" fill="#3addc5" />
+            </svg>
           </div>
-
-          <!-- Strength Bar & Crack Time -->
-          <div class="space-y-3">
-            <div class="flex items-center justify-between text-sm">
-              <span class="font-bold text-slate-200">Strength: <span id="pw-strength-label" class="text-slate-400">Waiting for input</span></span>
-              <span class="text-xs font-mono text-slate-400">Est. crack time: <strong id="pw-crack-time" class="text-white">—</strong></span>
-            </div>
-            <div class="h-3 w-full rounded-full bg-slate-800 overflow-hidden">
-              <div id="pw-strength-bar" class="h-full w-0 rounded-full bg-slate-600 transition-all duration-300"></div>
-            </div>
-          </div>
-
-          <!-- Live Requirements Checklist -->
-          <div id="pw-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </div>
       </div>
+
+      <!-- 3 Separate Scrollable Sections -->
+      <main class="max-w-7xl mx-auto px-6 pb-20 space-y-24">
+
+        <!-- SECTION 01 / 03: PASSWORD STRENGTH CHECKER & SMART SUGGESTER -->
+        <section id="pw-section-strength" class="space-y-9 scroll-mt-28">
+          <div class="reveal border-b border-slate-800/90 pb-5">
+            <span class="inline-flex items-center gap-2 text-xs font-bold text-teal-300 bg-teal-500/10 border border-teal-400/30 px-3 py-1 rounded-full mb-2.5">
+              PASSWORD &amp; BREACH &bull; 01 / 03
+            </span>
+            <h2 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">Password Strength Checker</h2>
+            <p class="text-slate-400 mt-2 max-w-2xl">Measure how hard your password is to crack right inside your browser — nothing you type here leaves your device.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card hover-lift reveal stagger-1 p-6 space-y-2"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-bold text-sm">01</div><h3 class="text-base font-bold text-white">Length Beats Complexity</h3><p class="text-sm text-slate-400">Aim for 12 to 16+ characters — longer passwords take dramatically longer to guess.</p></div>
+            <div class="glass-card hover-lift reveal stagger-2 p-6 space-y-2"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-bold text-sm">02</div><h3 class="text-base font-bold text-white">Mix Real Character Types</h3><p class="text-sm text-slate-400">Combine uppercase, lowercase, numbers, and symbols like <code class="text-slate-200">!@#$</code> (spaces do not count).</p></div>
+            <div class="glass-card hover-lift reveal stagger-3 p-6 space-y-2"><div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 text-teal-300 flex items-center justify-center font-bold text-sm">03</div><h3 class="text-base font-bold text-white">Avoid Names &amp; Reuse</h3><p class="text-sm text-slate-400">Skip plain names, birthdays, or common words, and never reuse the same password across sites.</p></div>
+          </div>
+
+          <div class="glass-card reveal p-7 lg:p-8 space-y-7 border-teal-500/25">
+            <div class="space-y-2.5">
+              <label for="pw-input" class="block text-sm font-bold text-slate-200">Enter a Password to Test</label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                  <input id="pw-input" type="password" autocomplete="off" class="w-full rounded-xl border border-slate-700 bg-slate-950/85 px-4 py-3.5 pr-16 text-base font-mono text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/60" placeholder="Type a password to test..." />
+                  <button type="button" id="pw-toggle-vis" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-teal-300 hover:text-teal-200 px-2 py-1">Show</button>
+                </div>
+                <button type="button" id="pw-copy-btn" class="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold transition shrink-0">Copy</button>
+                <button type="button" id="pw-gen-btn" class="btn-glow px-6 py-3.5 rounded-xl text-white text-sm font-bold shrink-0">Generate Strong</button>
+              </div>
+              <p class="text-[11px] text-slate-400">Tip: Put a space between two names (e.g., <span class="font-mono text-slate-300">Hania Ali</span>) for smarter split suggestions on any name.</p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-bold text-slate-200">Strength: <span id="pw-strength-label" class="text-slate-400">Waiting for input</span></span>
+                <span class="text-xs font-mono text-slate-400">Est. crack time: <strong id="pw-crack-time" class="text-white">—</strong></span>
+              </div>
+              <div class="h-3 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div id="pw-strength-bar" class="h-full w-0 rounded-full bg-slate-600 transition-all duration-300"></div>
+              </div>
+            </div>
+
+            <div id="pw-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+            <!-- Hidden until user actually types a password -->
+            <div id="pw-suggestions-wrap" class="hidden rounded-2xl border border-teal-500/25 bg-slate-950/60 p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-white">Stronger Password Ideas For You</h3>
+                  <p id="pw-suggestions-note" class="text-xs text-slate-400 mt-0.5">Unique ideas generated privately inside your browser — click Copy to use any of them:</p>
+                </div>
+                <button type="button" id="pw-refresh-suggestions" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-teal-300 transition self-start shrink-0">Refresh Ideas</button>
+              </div>
+              <div id="pw-suggestions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">
+                <strong class="text-slate-200">Tip:</strong> For the first two ideas, swap in your own lucky number and favorite symbols. For banking or main email accounts, choose a random passphrase or ultra-strong password instead.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <a href="#pw-section-leak" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-indigo-400/50 text-slate-100 font-bold text-sm transition">
+              <span>Next: Password Leak Checker</span><span class="text-indigo-400 arrow-bounce">↓</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- SECTION 02 / 03: PASSWORD LEAK CHECKER -->
+        <section id="pw-section-leak" class="space-y-9 scroll-mt-28">
+          <div class="reveal border-b border-slate-800/90 pb-5">
+            <span class="inline-flex items-center gap-2 text-xs font-bold text-indigo-300 bg-indigo-500/10 border border-indigo-400/30 px-3 py-1 rounded-full mb-2.5">
+              PASSWORD &amp; BREACH &bull; 02 / 03
+            </span>
+            <h2 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">Password Leak Checker</h2>
+            <p class="text-slate-400 mt-2 max-w-2xl">Find out if a password has ever been exposed in a public data breach — without sending your actual password anywhere.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card hover-lift reveal stagger-1 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">1. Stays Private</h3><p class="text-sm text-slate-400">Your password is never sent in plain text — only a tiny partial fingerprint is checked.</p></div>
+            <div class="glass-card hover-lift reveal stagger-2 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">2. Real Leak Count</h3><p class="text-sm text-slate-400">Shows exactly how many times that password appeared in known public breach lists.</p></div>
+            <div class="glass-card hover-lift reveal stagger-3 p-6 border-l-4 border-l-indigo-500 space-y-2"><h3 class="text-base font-bold text-white">3. Replace Immediately</h3><p class="text-sm text-slate-400">Even a strong-looking password is unsafe if hackers already have it in a leaked list.</p></div>
+          </div>
+
+          <div class="glass-card reveal p-7 lg:p-8 space-y-5 border-indigo-500/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-bold text-white">Check If a Password Was Leaked</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Enter any password below to check it privately against known data leaks.</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full self-start shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Password Never Sent
+              </span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <input id="pw-leak-input" type="password" autocomplete="off" class="w-full rounded-xl border border-slate-700 bg-slate-950/85 px-4 py-3.5 pr-16 text-base font-mono text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60" placeholder="Enter password to check for leaks..." />
+                <button type="button" id="pw-leak-toggle-vis" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-indigo-300 hover:text-indigo-200 px-2 py-1">Show</button>
+              </div>
+              <button type="button" id="pw-breach-btn" class="px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition shrink-0">Check If Leaked</button>
+            </div>
+
+            <div id="pw-breach-result" class="hidden rounded-2xl border p-5 text-sm space-y-1.5"></div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <a href="#pw-section-strength" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">↑ Previous</a>
+            <a href="#pw-section-email" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/50 text-slate-100 font-bold text-sm transition">
+              <span>Next: Email Breach Checker</span><span class="text-amber-400 arrow-bounce">↓</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- SECTION 03 / 03: EMAIL BREACH CHECKER -->
+        <section id="pw-section-email" class="space-y-9 scroll-mt-28">
+          <div class="reveal border-b border-slate-800/90 pb-5">
+            <span class="inline-flex items-center gap-2 text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 px-3 py-1 rounded-full mb-2.5">
+              PASSWORD &amp; BREACH &bull; 03 / 03
+            </span>
+            <h2 class="text-3xl lg:text-4xl font-bold text-white tracking-tight">Email Breach Checker</h2>
+            <p class="text-slate-400 mt-2 max-w-2xl">Check whether your email address has appeared in known website hacks or data breaches.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card hover-lift reveal stagger-1 p-6 border-t-4 border-t-amber-400 space-y-2"><h3 class="text-base font-bold text-white">Email Address Only</h3><p class="text-sm text-slate-400">You only enter your email address — never enter your email password here.</p></div>
+            <div class="glass-card hover-lift reveal stagger-2 p-6 border-t-4 border-t-amber-400 space-y-2"><h3 class="text-base font-bold text-white">Spot Exposed Accounts</h3><p class="text-sm text-slate-400">Discover which breached websites may have leaked your email or account details.</p></div>
+            <div class="glass-card hover-lift reveal stagger-3 p-6 border-t-4 border-t-amber-400 space-y-2"><h3 class="text-base font-bold text-white">Turn On 2FA</h3><p class="text-sm text-slate-400">If a breach appears, change that password and enable two-factor authentication right away.</p></div>
+          </div>
+
+          <div class="glass-card reveal p-7 lg:p-8 space-y-5 border-amber-500/25">
+            <div>
+              <h3 class="text-lg font-bold text-white">Scan Your Email for Breaches</h3>
+              <p class="text-xs text-slate-400 mt-0.5">We check public breach records to see if your address was part of any known leak.</p>
+            </div>
+
+            <form id="email-breach-form" class="flex flex-col sm:flex-row gap-3">
+              <input id="email-breach-input" type="email" required class="flex-1 rounded-xl border border-slate-700 bg-slate-950/85 px-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" placeholder="Enter your email address (e.g., name@example.com)" />
+              <button type="submit" id="email-breach-btn" class="px-7 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shrink-0">Check Email</button>
+            </form>
+
+            <div id="email-breach-result" class="hidden rounded-2xl border p-5 space-y-3"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <a href="#pw-section-leak" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">↑ Previous</a>
+            <button type="button" data-suite-jump="link-checker" class="btn-glow px-6 py-2.5 rounded-xl text-white font-bold text-sm">Open Next Tool: Phishing Checker →</button>
+          </div>
+        </section>
+
+      </main>
     </div>
 
     <!-- =========================================================== -->
@@ -699,12 +877,12 @@
       <div class="max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
         <div>
           <div class="font-display text-white font-bold text-lg">PrivacyShield</div>
-          <p class="text-xs text-slate-400 mt-1">All-in-One Suite: Privacy Hub, APK Scanner, Password Checker &amp; Phishing Checker.</p>
+          <p class="text-xs text-slate-400 mt-1">All-in-One Suite: Privacy Hub, APK Scanner, Password &amp; Breach &amp; Phishing Checker.</p>
         </div>
         <div class="flex flex-wrap items-center gap-5 text-xs font-semibold text-slate-400">
           <button type="button" data-suite-jump="privacy-hub" class="hover:text-teal-300 transition">Privacy Hub</button>
           <button type="button" data-suite-jump="apk-scanner" class="hover:text-rose-300 transition">APK Scanner</button>
-          <button type="button" data-suite-jump="password-checker" class="hover:text-indigo-300 transition">Password Checker</button>
+          <button type="button" data-suite-jump="password-checker" class="hover:text-indigo-300 transition">Password &amp; Breach</button>
           <button type="button" data-suite-jump="link-checker" class="hover:text-amber-300 transition">Phishing Checker</button>
         </div>
       </div>
@@ -728,7 +906,7 @@
       </div>
       <div class="bg-slate-900 border-t border-slate-800 p-3 space-y-1.5">
         <form id="robot-chat-form" class="flex items-center gap-2">
-          <input id="robot-chat-input" type="text" class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Type your question here." />
+          <input id="robot-chat-input" type="text" class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Type your question here..." />
           <button type="submit" class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition shrink-0">Send</button>
         </form>
         <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
@@ -781,7 +959,7 @@
     const SUITE_LABELS = {
       "privacy-hub": "Privacy Hub",
       "apk-scanner": "APK Scanner",
-      "password-checker": "Password Checker",
+      "password-checker": "Password & Breach",
       "link-checker": "Phishing Checker",
     };
 
@@ -1151,10 +1329,275 @@
     });
 
     // =========================================================
-    // 5. TOOL 3: BUILT-IN PASSWORD CHECKER & GENERATOR
+    // 5. TOOL 3: PASSWORD & BREACH CHECKER (3 SEPARATE SECTIONS)
     // =========================================================
     const pwInput = document.getElementById("pw-input");
+    const pwLeakInput = document.getElementById("pw-leak-input");
     const COMMON_WORDS = ["password","123456","qwerty","admin","welcome","letmein","pakistan","111111","iloveyou","abc123"];
+    const PW_SYMBOLS = ["!","@","#","$","%","&","*","?","+","_","-"];
+    const PW_WORDS = ["River","Cloud","Lamp","Cedar","Silver","Falcon","Orbit","Stone","Maple","Harbor","Echo","Bridge","Spark","Cobalt","Meadow","Planet","Breeze","Summit","Lantern","Quartz"];
+
+    function secureRandInt(max) {
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      return arr[0] % max;
+    }
+
+    function pickRand(list) {
+      return list[secureRandInt(list.length)];
+    }
+
+    function titleWord(w) {
+      const clean = w.replace(/[^A-Za-z0-9]/g, "");
+      if (!clean) return "";
+      return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
+    }
+
+    function generateRandomStrong(len = 16) {
+      const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const lower = "abcdefghijkmnopqrstuvwxyz";
+      const digits = "23456789";
+      const syms = "!@#$%&*_-+?";
+      const all = upper + lower + digits + syms;
+      const chars = [
+        upper[secureRandInt(upper.length)],
+        lower[secureRandInt(lower.length)],
+        digits[secureRandInt(digits.length)],
+        syms[secureRandInt(syms.length)],
+      ];
+      while (chars.length < len) chars.push(all[secureRandInt(all.length)]);
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = secureRandInt(i + 1);
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+      return chars.join("");
+    }
+
+    function generatePassphrase() {
+      const chosen = new Set();
+      while (chosen.size < 3) chosen.add(pickRand(PW_WORDS));
+      const [w1, w2, w3] = Array.from(chosen);
+      const num = 10 + secureRandInt(90);
+      return `${w1}-${w2}-${num}${pickRand(PW_SYMBOLS)}${w3}`;
+    }
+
+    const COMMON_SPLIT_NAMES = [
+      // 100 Male / common names
+      "abdul", "abdullah", "abbas", "adeel", "adil", "adnan", "ahmad", "ahmed", "ahsan", "ali",
+      "amir", "amjad", "anas", "anwar", "aqib", "arham", "arif", "arsalan", "arshad", "asad",
+      "ashar", "asif", "asim", "atif", "awais", "ayaan", "azaan", "bilal", "danish", "daniyal",
+      "dawood", "ehsan", "ehtisham", "fahad", "faisal", "faizan", "farhan", "haider", "hammad", "hamza",
+      "haris", "hasan", "haseeb", "hashir", "hassan", "hussain", "huzaifa", "ibrahim", "imran", "irfan",
+      "javed", "junaid", "kamran", "kareem", "karim", "kashif", "khalid", "maaz", "mohammad", "mohsin",
+      "muhammad", "mustafa", "nabeel", "nadeem", "naeem", "noman", "omar", "owais", "rahman", "rashid",
+      "rayan", "raza", "rehman", "rizwan", "rohaan", "saad", "sajid", "saleem", "salman", "samad",
+      "sameer", "sami", "saqib", "shahbaz", "shahzad", "shahzaib", "shoaib", "sohail", "sufian", "tahir",
+      "talha", "tariq", "ubaid", "umair", "umar", "usama", "usman", "waleed", "waqas", "zeeshan",
+      // 100 Female names
+      "aaliyah", "abir", "afifa", "aisha", "aiza", "aleena", "alishba", "aliya", "aliza", "amara",
+      "amina", "amna", "anam", "anila", "anum", "aqsa", "areesha", "arooj", "asma", "ayesha",
+      "bano", "bisma", "bushra", "emaan", "eshaal", "faiza", "farah", "fareeha", "farheen", "fatima",
+      "fauzia", "fiza", "hafsa", "hania", "haniya", "hareem", "hiba", "hira", "iman", "inaya",
+      "iqra", "jawaria", "khadija", "kinza", "kiran", "komal", "laiba", "madiha", "maha", "maham",
+      "maheen", "mahnoor", "mahreen", "maira", "mariam", "maryam", "mehwish", "minahil", "nadia", "naila",
+      "nazia", "neha", "nida", "nimra", "noor", "rabia", "ramsha", "rida", "rimsha", "rukhsana",
+      "saba", "sadia", "samreen", "sana", "sania", "sara", "sarah", "sehrish", "shamaila", "shazia",
+      "sidra", "sobia", "sonia", "sumaira", "tanveer", "uzma", "zainab", "zoya", "zara", "ayra",
+      "eman", "hina", "javeria", "mahira", "malaika", "mehak", "sahar", "shaista", "tahira", "yusra",
+    ].sort((a, b) => b.length - a.length);
+
+    function splitJoinedNameToken(token) {
+      const lower = token.toLowerCase();
+      // Only try splitting single joined lowercase/title words of length >= 6
+      if (lower.length < 6) return [token];
+      // 1) Prefix match (e.g., "abdul" + "samad", "hania" + "ali")
+      for (const name of COMMON_SPLIT_NAMES) {
+        if (lower.startsWith(name) && lower.length - name.length >= 2) {
+          const rest = token.slice(name.length);
+          return [token.slice(0, name.length), rest];
+        }
+      }
+      // 2) Suffix match (e.g., "zara" + "khan", "taha" + "ali")
+      for (const name of COMMON_SPLIT_NAMES) {
+        if (lower.endsWith(name) && lower.length - name.length >= 2) {
+          const first = token.slice(0, token.length - name.length);
+          return [first, token.slice(token.length - name.length)];
+        }
+      }
+      return [token];
+    }
+
+    function splitUserWords(rawInput) {
+      return rawInput
+        .trim()
+        .split(/\s+/)
+        .flatMap((part) => {
+          const camelParts = part.replace(/([a-z])([A-Z])/g, "$1 $2").split(/\s+/);
+          return camelParts.length > 1 ? camelParts : splitJoinedNameToken(part);
+        })
+        .map(titleWord)
+        .filter(Boolean);
+    }
+
+    function pickCleanWordPair() {
+      const w1 = pickRand(PW_WORDS);
+      let w2 = pickRand(PW_WORDS);
+      while (w2 === w1) w2 = pickRand(PW_WORDS);
+      return [w1, w2];
+    }
+
+    function applyReadableLetterSwaps(word) {
+      // Symbol-only swaps inside the name (no digits inside/mid-name so it stays clean & memorable)
+      const swapMap = {
+        a: ["@", "a"],
+        l: ["!", "|", "l"],
+        i: ["!", "i"],
+        s: ["$", "s"],
+      };
+      return word.split("").map((ch, idx) => {
+        // Keep the very first uppercase letter readable
+        if (idx === 0 && ch === ch.toUpperCase()) return ch;
+        const choices = swapMap[ch.toLowerCase()];
+        if (choices && secureRandInt(100) < 65) {
+          return pickRand(choices);
+        }
+        return ch;
+      }).join("");
+    }
+
+    function buildEasyUpgrade(rawInput, useUserWord) {
+      const words = useUserWord
+        ? splitUserWords(rawInput)
+        : pickCleanWordPair();
+      const syms = ["-", "_", "#", "$", "!", "@"];
+      const sym1 = pickRand(["-", "_", "#", "@", "$"]);
+      let sym2 = pickRand(syms);
+      while (sym2 === sym1) sym2 = pickRand(syms);
+      const d1 = String(secureRandInt(10));
+      const d2 = String(secureRandInt(10));
+      const twoDigits = `${d1}${d2}`;
+      const layout = secureRandInt(4);
+
+      // Strictly 2 symbols + 2 digits with varied hard-to-guess positions
+      if (words.length >= 2) {
+        const w1 = words[0];
+        const w2 = words.slice(1).join("");
+        if (layout === 0) return `${twoDigits}${w1}${sym1}${w2}${sym2}`;     // digits start, symbols middle & end
+        if (layout === 1) return `${d1}${w1}${sym1}${w2}${sym2}${d2}`;       // 1 digit start, 1 end, symbols middle & end
+        if (layout === 2) return `${sym1}${w1}${sym2}${w2}${twoDigits}`;     // symbols start & middle, digits end
+        return `${d1}${sym1}${w1}${sym2}${w2}${d2}`;                         // split digits & varied symbols
+      }
+      const w = words[0];
+      if (layout === 0) return `${twoDigits}${sym1}${w}${sym2}`;
+      if (layout === 1) return `${d1}${sym1}${w}${sym2}${d2}`;
+      if (layout === 2) return `${sym1}${w}${sym2}${twoDigits}`;
+      return `${sym1}${twoDigits}${w}${sym2}`;
+    }
+
+    function buildPatternIdea(rawInput, useUserWord) {
+      const words = useUserWord
+        ? splitUserWords(rawInput)
+        : pickCleanWordPair();
+      const swappedWords = words.map(applyReadableLetterSwaps);
+
+      // Fully random brackets: sometimes matching, mostly mixed — never predictable
+      const openBrackets = ["[", "(", "{", "<"];
+      const closeBrackets = ["]", ")", "}", ">"];
+      const openBr = pickRand(openBrackets);
+      const closeBr = pickRand(closeBrackets);
+
+      const sepPool = ["-", "_", ".", "~", "#", "$", "!", "@", "^", "*"];
+      const sep = pickRand(sepPool);
+      const num = `${secureRandInt(10)}${secureRandInt(10)}`;
+      const namePart = swappedWords.length >= 2
+        ? `${swappedWords[0]}${sep}${swappedWords.slice(1).join("")}`
+        : swappedWords[0];
+
+      // All digits strictly together: either inside brackets (start/end) or outside brackets (start/end)
+      const placement = secureRandInt(4);
+      if (placement === 0) return `${openBr}${num}${namePart}${closeBr}`; // inside start
+      if (placement === 1) return `${openBr}${namePart}${num}${closeBr}`; // inside end
+      if (placement === 2) return `${num}${openBr}${namePart}${closeBr}`; // outside start
+      return `${openBr}${namePart}${closeBr}${num}`;                      // outside end
+    }
+
+    function isReadableWordInput(raw) {
+      const cleaned = raw.trim();
+      if (!cleaned) return false;
+      const words = cleaned.split(/\s+/).filter(Boolean);
+      const allAlpha = words.every((w) => /^[A-Za-z]{2,}$/.test(w));
+      // Allow CamelCase names like "AbdulSami"; only reject excessive random case switches (>= 3 internal caps)
+      const internalUpperCount = (cleaned.match(/[a-z][A-Z]/g) || []).length;
+      return allAlpha && internalUpperCount <= 2;
+    }
+
+    function renderPasswordSuggestions(forceShow = false) {
+      const raw = pwInput.value.trim();
+      const wrap = document.getElementById("pw-suggestions-wrap");
+      const grid = document.getElementById("pw-suggestions-grid");
+      if (!wrap || !grid) return;
+
+      // Stay hidden until the user types something or clicks Generate Strong
+      if (!raw && !forceShow) {
+        wrap.classList.add("hidden");
+        grid.innerHTML = "";
+        return;
+      }
+
+      wrap.classList.remove("hidden");
+      const useUserWord = isReadableWordInput(raw);
+      const items = [
+        {
+          tag: "Easy Upgrade",
+          tagCls: "bg-teal-500/15 text-teal-300 border-teal-400/35",
+          desc: useUserWord ? "Clean upgrade — 2 symbols & 2 digits" : "Simple readable idea — 2 symbols & 2 digits",
+          value: buildEasyUpgrade(raw, useUserWord),
+        },
+        {
+          tag: "Pattern Idea",
+          tagCls: "bg-sky-500/15 text-sky-300 border-sky-400/35",
+          desc: useUserWord ? "Spelling swap (a→@, l→1/!) with dash or digits" : "Readable word swap with dash or digits",
+          value: buildPatternIdea(raw, useUserWord),
+        },
+        {
+          tag: "Memorable Passphrase",
+          tagCls: "bg-indigo-500/15 text-indigo-300 border-indigo-400/35",
+          desc: "No personal name — easy to remember",
+          value: generatePassphrase(),
+        },
+        {
+          tag: "Ultra-Strong (16-char)",
+          tagCls: "bg-emerald-500/15 text-emerald-300 border-emerald-400/35",
+          desc: "Best for banking & main email",
+          value: generateRandomStrong(16),
+        },
+      ];
+
+      grid.innerHTML = items.map((item) => `
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${item.tagCls}">${item.tag}</span>
+              <span class="text-[10px] text-slate-400">${item.desc}</span>
+            </div>
+            <div class="font-mono text-sm text-white break-all select-all">${escapeHtml(item.value)}</div>
+          </div>
+          <button type="button" data-copy-pw="${escapeHtml(item.value)}" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-teal-500 hover:text-slate-950 border border-slate-700 text-[11px] font-bold text-slate-200 transition self-start sm:self-center shrink-0">Copy</button>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("pw-suggestions-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-copy-pw]");
+      if (!btn) return;
+      try { navigator.clipboard.writeText(btn.dataset.copyPw); } catch (_) {}
+      showToast("Suggested password copied");
+    });
+
+    document.getElementById("pw-refresh-suggestions").addEventListener("click", () => {
+      renderPasswordSuggestions(true);
+      showToast("Generated 4 fresh password ideas");
+    });
 
     function evaluatePassword() {
       const pw = pwInput.value;
@@ -1187,7 +1630,9 @@
 
       if (!pw) {
         bar.style.width = "0%"; bar.className = "h-full rounded-full bg-slate-600 transition-all duration-300";
-        label.textContent = "Waiting for input"; label.className = "text-slate-400"; time.textContent = "—"; return;
+        label.textContent = "Waiting for input"; label.className = "text-slate-400"; time.textContent = "—";
+        renderPasswordSuggestions();
+        return;
       }
 
       let pool = 0;
@@ -1219,6 +1664,7 @@
         label.className = "text-rose-400"; time.textContent = "Seconds to Hours";
       }
       bar.style.width = `${Math.max(10, pct)}%`;
+      renderPasswordSuggestions();
     }
 
     pwInput.addEventListener("input", evaluatePassword);
@@ -1228,13 +1674,9 @@
       e.currentTarget.textContent = hidden ? "Hide" : "Show";
     });
     document.getElementById("pw-gen-btn").addEventListener("click", () => {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-+";
-      let out = "";
-      for (let i = 0; i < 16; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      pwInput.value = out; pwInput.type = "text";
-      document.getElementById("pw-toggle-vis").textContent = "Hide";
-      evaluatePassword();
-      showToast("Generated strong 16-character password");
+      renderPasswordSuggestions(true);
+      document.getElementById("pw-suggestions-wrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast("Generated 4 fresh strong password ideas below");
     });
     document.getElementById("pw-copy-btn").addEventListener("click", () => {
       if (!pwInput.value) return showToast("Nothing to copy yet");
@@ -1243,7 +1685,133 @@
       showToast("Password copied");
     });
 
-    // =========================================================
+    // Section 02: Separate Password Leak Checker (k-Anonymity SHA-1 prefix only)
+    document.getElementById("pw-leak-toggle-vis").addEventListener("click", (e) => {
+      const hidden = pwLeakInput.type === "password";
+      pwLeakInput.type = hidden ? "text" : "password";
+      e.currentTarget.textContent = hidden ? "Hide" : "Show";
+    });
+    pwLeakInput.addEventListener("input", () => {
+      document.getElementById("pw-breach-result").classList.add("hidden");
+    });
+
+    async function sha1HexUpper(str) {
+      const data = new TextEncoder().encode(str);
+      const hashBuf = await crypto.subtle.digest("SHA-1", data);
+      return Array.from(new Uint8Array(hashBuf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+        .toUpperCase();
+    }
+
+    document.getElementById("pw-breach-btn").addEventListener("click", async (e) => {
+      const pw = pwLeakInput.value;
+      const box = document.getElementById("pw-breach-result");
+      if (!pw) return showToast("Please enter a password to check for leaks"), pwLeakInput.focus();
+
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span><span>Checking...</span>`;
+      box.className = "rounded-2xl border border-slate-700 bg-slate-950/80 p-5 text-sm text-slate-300";
+      box.innerHTML = "Checking securely without sending your password...";
+
+      try {
+        const fullHash = await sha1HexUpper(pw);
+        const prefix = fullHash.slice(0, 5);
+        const suffix = fullHash.slice(5);
+        const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        let foundCount = 0;
+        for (const line of text.split(/\r?\n/)) {
+          const [s, count] = line.trim().split(":");
+          if (s === suffix) {
+            foundCount = parseInt(count || "0", 10) || 0;
+            break;
+          }
+        }
+        if (foundCount > 0) {
+          box.className = "rounded-2xl border border-rose-500/45 bg-rose-500/10 p-5 space-y-1.5";
+          box.innerHTML = `
+            <div class="font-bold text-rose-300 text-sm">EXPOSED IN DATA BREACHES</div>
+            <p class="text-xs text-rose-100/90 leading-relaxed">This password has appeared <strong>${foundCount.toLocaleString()}</strong> times in known data leaks. Stop using it right away and create a unique password above.</p>
+          `;
+        } else {
+          box.className = "rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 space-y-1.5";
+          box.innerHTML = `
+            <div class="font-bold text-emerald-300 text-sm">Not Found in Known Breaches</div>
+            <p class="text-xs text-slate-200 leading-relaxed">Good news — this password was not found in our leak records. Still make sure it scores Strong in the checker above.</p>
+          `;
+        }
+      } catch (_) {
+        box.className = "rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5 space-y-1";
+        box.innerHTML = `
+          <div class="font-bold text-amber-300 text-sm">Check Unavailable Right Now</div>
+          <p class="text-xs text-slate-300">Could not complete the leak check right now. Please try again in a moment.</p>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Check If Leaked";
+      }
+    });
+
+    // Section 03: Email Breach Check (via /api/analyzer)
+    document.getElementById("email-breach-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("email-breach-input");
+      const btn = document.getElementById("email-breach-btn");
+      const box = document.getElementById("email-breach-result");
+      const email = input.value.trim();
+      if (!email) return showToast("Please enter an email address");
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span><span>Checking...</span>`;
+      box.className = "rounded-2xl border border-slate-700 bg-slate-950/80 p-5 text-sm text-slate-300";
+      box.innerHTML = `<div class="flex items-center gap-3"><span class="w-4 h-4 rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></span><span>Checking breach records for <strong>${escapeHtml(email)}</strong>...</span></div>`;
+
+      try {
+        const res = await fetch(ANALYZER_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ task: "email_breach_check", email }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.reply || "Error");
+
+        if (data.breached && Array.isArray(data.breaches) && data.breaches.length > 0) {
+          box.className = "rounded-2xl border border-rose-500/45 bg-rose-500/10 p-5 space-y-3";
+          box.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-rose-300 text-sm">Breaches Found (${data.count})</span>
+              <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-500/40">High Risk</span>
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">This email address appeared in the following known data breaches. Consider changing your passwords on these accounts and turning on 2FA:</p>
+            <div class="flex flex-wrap gap-2">
+              ${data.breaches.slice(0, 30).map((b) => `<span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-rose-500/30 text-xs font-semibold text-rose-200">${escapeHtml(b)}</span>`).join("")}
+            </div>
+          `;
+        } else {
+          box.className = "rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 space-y-1.5";
+          box.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-emerald-300 text-sm">No Known Breaches Found</span>
+              <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-500/40">Safe</span>
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">This email address was not found in our checked breach records. Keep using strong unique passwords and enable 2FA for protection.</p>
+          `;
+        }
+      } catch (err) {
+        box.className = "rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5 space-y-1";
+        box.innerHTML = `
+          <div class="font-bold text-amber-300 text-sm">Check Unavailable Right Now</div>
+          <p class="text-xs text-slate-300">${escapeHtml(err.message || "Could not check this email right now. Please try again later.")}</p>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Check Email";
+      }
+    });
+
     // 6. TOOL 4: LINK & SCAM CHECKER
     // =========================================================
     function checkLink(rawUrl, btnEl) {
@@ -1336,7 +1904,7 @@
     enforceCharLimit(robotChatInput, document.getElementById("robot-char-count"), document.getElementById("robot-limit-warning"), 1000);
     document.getElementById("ask-guide-btn").addEventListener("click", (e) => {
       const question = document.getElementById("guide-question-input").value.trim();
-      if (!question) return showToast("Please write your question in English"), document.getElementById("guide-question-input").focus();
+      if (!question) return showToast("Please write your question"), document.getElementById("guide-question-input").focus();
       sendToAnalyzer({ task: "privacy_guide_query", question }, document.getElementById("guide-result"), e.currentTarget, "Send Question");
     });
 
